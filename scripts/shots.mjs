@@ -14,11 +14,17 @@
 //     breaks the line of a step name; at 360 the call button stands beside Julia's name, on
 //     one line; from 1000 px the heading of a chapter stays at the top while its chapter is
 //     read and never leaves it;
+//   - the closing band (PROMPT 03): no tile under 768 px; from 768 px a group of three columns
+//     or more at each edge, at least 32 px from the widest text and from the button, every tile
+//     whole; the footer line never starts or ends with its dot, its parts never broken; the
+//     hyphenated words of the cards of More case studies stay inside their card;
 //   - the weight of the first load of the main page at 390 (HTML, CSS, fonts, first-screen pictures);
 //   - the 404 page at a deep address, with its styles.
-// Then the screenshots of PROMPT 02 (section 12). Options: --out <dir> (default: the folder
-// whose name starts with "screenshots 02" beside the repository), --live <url> (only the two
-// screenshots of the live site and the checks of its pages), --skip-shots (checks only).
+// Then the screenshots. Options: --out <dir> (default: the "screenshots NN" folder with the
+// highest number beside the repository), --set pages (default: the pages, blocks and link cards
+// of PROMPT 02, section 12) or --set details (the closing band, the footer and the cards of
+// PROMPT 03, section 6), --live <url> (only the two screenshots of the live site and the checks
+// of its pages), --skip-shots (checks only).
 
 import { mkdir, copyFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -31,6 +37,9 @@ import { startServer, PREVIEW_BASE } from './serve.mjs';
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440];
 const BETWEEN = [600, 700, 900, 1100];
 const STICKY_WIDTHS = [1000, 1024, 1280, 1440];
+const CLOSING_NONE = [360, 390, 599, 600, 767];
+const CLOSING_GROUP = [768, 900, 1024, 1100, 1279, 1280, 1440];
+const FOOTER_WIDTHS = [320, 360, 390, 414, 480, 600, 1440];
 const viewport = (width) => ({ viewport: { width, height: width < 700 ? 844 : 900 }, deviceScaleFactor: width < 1024 ? 2 : 1, isMobile: width < 700, hasTouch: width < 700 });
 const results = [];
 const check = (ok, what) => {
@@ -41,8 +50,9 @@ const check = (ok, what) => {
 
 async function defaultOut() {
   const parent = path.resolve(ROOT, '..');
-  const name = (await readdir(parent)).find((entry) => /^screenshots 02\b/.test(entry));
-  return path.join(parent, name || 'screenshots 02');
+  const rounds = (await readdir(parent)).map((entry) => ({ entry, n: Number((entry.match(/^screenshots (\d+)\b/) || [])[1]) })).filter((r) => r.n);
+  const last = rounds.sort((a, b) => b.n - a.n)[0];
+  return path.join(parent, last ? last.entry : 'screenshots');
 }
 
 // Scrolls through the page so the lazy portraits load, then back to the top.
@@ -132,6 +142,8 @@ function facts(page) {
       const tag = h.querySelector('.tag');
       return hb.height <= parseFloat(getComputedStyle(h).lineHeight) * 1.5 && (!tag || (box(tag).top >= hb.top - 1 && box(tag).bottom <= hb.bottom + 1));
     });
+    // the cards of More case studies: a hyphenated word kept on one line stays inside its card
+    const cardWords = [...document.querySelectorAll('.more-card__title .nowrap')].map((span) => span.getBoundingClientRect().right <= span.closest('.more-card__text').getBoundingClientRect().right + 0.5);
     // the top bar: Julia's name and the call button in one row, apart, the button on one line
     const brand = document.querySelector('.topbar .brand');
     const call = document.querySelector('.topbar .btn');
@@ -157,7 +169,60 @@ function facts(page) {
       paths,
       steps,
       topbar,
+      cardWords,
     };
+  });
+}
+
+// The closing band: the groups of tiles shown at each edge, their columns, their distance
+// to the widest text of the band (its box at 19em) and to the button, and whether every tile
+// lies whole inside the band and the window.
+function closingTiles(page) {
+  return page.evaluate(() => {
+    const band = document.querySelector('.closing');
+    const b = band.getBoundingClientRect();
+    const text = document.querySelector('.closing__text').getBoundingClientRect();
+    const button = document.querySelector('.closing__cta .btn').getBoundingClientRect();
+    const clientWidth = document.documentElement.clientWidth;
+    return [...band.querySelectorAll('svg.mosaic')].filter((svg) => svg.getBoundingClientRect().width > 0).map((svg) => {
+      const rects = [...svg.querySelectorAll('rect')].map((rect) => rect.getBoundingClientRect());
+      const left = svg.classList.contains('mosaic--left');
+      const inner = left ? Math.max(...rects.map((r) => r.right)) : Math.min(...rects.map((r) => r.left));
+      return {
+        side: left ? 'left' : 'right',
+        tiles: rects.length,
+        columns: new Set(rects.map((r) => Math.round(r.left))).size,
+        gapText: Math.round(left ? text.left - inner : inner - text.right),
+        gapButton: Math.round(left ? button.left - inner : inner - button.right),
+        whole: rects.every((r) => r.left >= Math.max(b.left, 0) - 0.5 && r.right <= Math.min(b.right, clientWidth) + 0.5 && r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5),
+      };
+    });
+  });
+}
+
+// The footer line as the eye sees it: the visible lines of its text, character by character
+// (what the clip of .legal hides is not seen), its parts and the line as it stands in site.yaml.
+function footerLines(page) {
+  return page.evaluate(() => {
+    const legal = document.querySelector('.footer .legal') || document.querySelector('.footer p');
+    const clip = legal.getBoundingClientRect();
+    const lines = new Map();
+    const walker = document.createTreeWalker(legal, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      for (let i = 0; i < node.length; i += 1) {
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const r = range.getBoundingClientRect();
+        if (!r.width || !r.height || r.top < clip.top - 0.5 || r.bottom > clip.bottom + 0.5 || r.left < clip.left - 0.5 || r.right > clip.right + 0.5) continue;
+        const key = Math.round(r.top);
+        lines.set(key, (lines.get(key) || '') + node.data[i]);
+      }
+    }
+    const line = document.querySelector('.footer .legal__line');
+    const parts = [...document.querySelectorAll('.footer .legal__part')].map((part) => part.textContent);
+    return { lines: [...lines.values()].map((text) => text.trim()), parts, whole: (line || legal).textContent.trim() };
   });
 }
 
@@ -238,7 +303,7 @@ async function shotOf(page, selector, out, name) {
   console.log(`  ${name}`);
 }
 
-export async function run({ out, live = '', shots = true }) {
+export async function run({ out, live = '', shots = true, set = 'pages' }) {
   await mkdir(out, { recursive: true });
   const content = await loadContent();
   const cases = ordered(content.cases);
@@ -295,6 +360,7 @@ export async function run({ out, live = '', shots = true }) {
           check(pathsOk, `${label}: the dots sit on the gold line of each path and the line runs through no text (${width < 1024 ? 'down the left' : 'across'})`);
           check(f.steps.length === 3 * cases.length && f.steps.every(Boolean), `${label}: every step name stands on one line with its draft tag`);
         }
+        if (name) check(f.cardWords.length > 0 && f.cardWords.every(Boolean), `${label}: the hyphenated words of the More case studies cards stay inside their card (${f.cardWords.length})`);
         const t = f.topbar;
         check(t && t.shown && t.oneRow && t.apart && t.oneLine && t.inside, `${label}: the call button stands in the top bar beside Julia's name, on one line (${t ? `${t.height} px high` : 'missing'})`);
         await page.close();
@@ -321,6 +387,39 @@ export async function run({ out, live = '', shots = true }) {
         await page.evaluate(() => document.fonts.ready);
         const s = await stickyChapters(page);
         check(s.problems.length === 0 && s.stuck > 0, `${width} ${slug}: the chapter headings stay at the top while their chapter is read and never leave it (${s.stuck} positions held)${s.problems.length ? `: ${s.problems.join(', ')}` : ''}`);
+        await page.close();
+      }
+      await context.close();
+    }
+
+    // the closing band (PROMPT 03, 1): on the main page (navy) and on a case page (aubergine)
+    for (const width of [...CLOSING_NONE, ...CLOSING_GROUP]) {
+      const context = await browser.newContext(viewport(width));
+      for (const name of ['', slugs[0]]) {
+        const { page } = await openPage(context, `${base}/${name ? `${name}/` : ''}`, origin);
+        await page.evaluate(() => document.fonts.ready);
+        const groups = await closingTiles(page);
+        const label = `${width} ${name || 'index'} closing band`;
+        if (CLOSING_NONE.includes(width)) check(groups.length === 0, `${label}: no tile`);
+        else check(groups.length === 2 && groups.every((g) => g.columns >= 3 && g.gapText >= 32 && g.gapButton >= 32 && g.whole), `${label}: a group at each edge, three columns or more, 32 px or more from the text and the button, every tile whole (${groups.map((g) => `${g.side} ${g.columns} columns, ${g.gapText} px to the text, ${g.gapButton} px to the button${g.whole ? '' : ', a tile cut'}`).join('; ')})`);
+        await page.close();
+      }
+      await context.close();
+    }
+
+    // the footer line (PROMPT 03, 2): whole on one line with its dots when it fits, else its
+    // parts one under another; never a dot at the start or the end of a line
+    for (const width of FOOTER_WIDTHS) {
+      const context = await browser.newContext(viewport(width));
+      for (const name of ['', slugs[0]]) {
+        const { page } = await openPage(context, `${base}/${name ? `${name}/` : ''}`, origin);
+        await page.evaluate(() => document.fonts.ready);
+        const f = await footerLines(page);
+        const dot = String.fromCharCode(0xb7);
+        const noDotAtEdges = f.lines.every((text) => !text.startsWith(dot) && !text.endsWith(dot));
+        const whole = f.lines.length === 1 ? f.lines[0] === f.whole : JSON.stringify(f.lines) === JSON.stringify(f.parts);
+        const scroll = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+        check(noDotAtEdges && whole && !scroll, `${width} ${name || 'index'} footer: ${f.lines.length === 1 ? 'one line with its dots' : 'the parts one under another'}, no dot at a line edge, no part broken, no scroll (${f.lines.join(' / ')})`);
         await page.close();
       }
       await context.close();
@@ -415,11 +514,30 @@ export async function run({ out, live = '', shots = true }) {
       await page.evaluate(() => document.fonts.ready);
       const look = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, font: getComputedStyle(document.querySelector('h1')).fontFamily, bg: getComputedStyle(document.body).backgroundColor }));
       check(status === 404 && look.h1 === 'Page not found' && look.font.includes('Lora') && look.bg === 'rgb(250, 248, 245)' && outside.length === 0, `404 at a deep address: our page with its styles (${status}, ${look.h1}, ${look.font.split(',')[0]})`);
-      await shot(page, '1440-404.png', { fullPage: true });
+      if (set === 'pages') await shot(page, '1440-404.png', { fullPage: true });
       await context.close();
     }
 
-    if (shots) {
+    if (shots && set === 'details') {
+      // PROMPT 03 (section 6): the closing band of the main page at 390, 768, 1024, 1280 and
+      // 1440 and of a case page at 390 and 1024; the footer at 320, 390 and 1440; the cards of
+      // More case studies at 1440
+      const jobs = [
+        ...[390, 768, 1024, 1280, 1440].map((width) => ({ width, name: '', selector: '.closing', file: `${width}-index-closing.png` })),
+        ...[390, 1024].map((width) => ({ width, name: slugs[0], selector: '.closing', file: `${width}-case-closing.png` })),
+        ...[320, 390, 1440].map((width) => ({ width, name: '', selector: '.footer', file: `${width}-footer.png` })),
+        { width: 1440, name: slugs[1], selector: '.more', file: '1440-more-cards.png' },
+      ];
+      for (const job of jobs) {
+        const context = await browser.newContext(viewport(job.width));
+        const { page } = await openPage(context, `${base}/${job.name ? `${job.name}/` : ''}`, origin);
+        await loadEverything(page);
+        await shotOf(page, job.selector, out, job.file);
+        await context.close();
+      }
+    }
+
+    if (shots && set === 'pages') {
       // the main page: whole at 390, 768, 1440; the first screen at 390 and 1440; every case
       // block at 1440; Rimma and Angela at 390 (four quotes and a long title; a short title and
       // a large line that is a whole paragraph); Rimma at 1024 and Kateryna at 768, as in the
@@ -465,7 +583,7 @@ if (isMain) {
   const args = process.argv.slice(2);
   const value = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : '');
   const out = value('--out') || (await defaultOut());
-  const done = await run({ out, live: value('--live'), shots: !args.includes('--skip-shots') });
+  const done = await run({ out, live: value('--live'), shots: !args.includes('--skip-shots'), set: value('--set') || 'pages' });
   const failed = done.filter((r) => !r.ok);
   console.log(`\n${done.length - failed.length} of ${done.length} checks passed${failed.length ? `; failed:\n${failed.map((r) => `  ${r.what}`).join('\n')}` : ''}`);
   if (failed.length) process.exitCode = 1;

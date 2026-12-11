@@ -8,7 +8,7 @@
 import { titleParts } from '../content.mjs';
 import { storyParts } from '../markdown.mjs';
 import { caseDescription } from '../check.mjs';
-import { esc, head, page, portrait, who, caseLabel, titleHtml, draftTag, closing, ARROW_LEFT } from './parts.mjs';
+import { esc, head, page, portrait, who, caseLabel, titleHtml, keepWords, draftTag, closing, ARROW_LEFT } from './parts.mjs';
 
 function moreCards(ctx, others) {
   const L = ctx.site.labels;
@@ -17,7 +17,7 @@ function moreCards(ctx, others) {
           ${portrait(ctx, entry, 'card', { className: 'more-card__portrait' })}
           <span class="more-card__text">
             <span class="more-card__name caps">${esc(entry.name)}</span>
-            <span class="more-card__title">${esc(titleParts(entry.title).full)}</span>
+            <span class="more-card__title">${keepWords(titleParts(entry.title).full)}</span>
           </span>
         </a>
       </li>`).join('\n');

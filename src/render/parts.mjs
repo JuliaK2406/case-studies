@@ -166,11 +166,31 @@ export function closing(ctx, tone) {
 </div>`;
 }
 
+// The legal line of the footer, cut into its parts at its separators (a middle dot between two
+// spaces) by the build; content/site.yaml keeps it as one line. The page carries it twice: the
+// parts, read by screen readers in order, and the line with its dots, hidden from them.
+// site.css shows the line when it fits and the parts one under another, without dots, when it
+// does not: the flex line breaking decides, no width is written anywhere, so a longer company
+// name still switches at the right place. Without a separator the line stands as one
+// paragraph, as before.
+export const LEGAL_SEPARATOR = ` ${String.fromCharCode(0xb7)} `;
+export const legalParts = (text) => String(text ?? '').split(LEGAL_SEPARATOR).map((part) => part.trim()).filter(Boolean);
+
+export function legalHtml(text) {
+  const parts = legalParts(text);
+  if (parts.length < 2) return `<p>${esc(text)}</p>`;
+  return `<div class="legal">
+      <p class="legal__parts">${parts.map((part) => `<span class="legal__part">${esc(part)}</span>`).join(' ')}</p>
+      <span class="legal__ghost" aria-hidden="true"></span>
+      <p class="legal__line" aria-hidden="true">${esc(text)}</p>
+    </div>`;
+}
+
 export function footer(ctx) {
   const f = ctx.site.footer;
   return `<footer class="footer">
   <div class="container footer__inner">
-    <p>${esc(f.legal)}</p>
+    ${legalHtml(f.legal)}
     <a href="${esc(ctx.site.links.main_site)}">${esc(f.main_site_label)}</a>
   </div>
 </footer>`;

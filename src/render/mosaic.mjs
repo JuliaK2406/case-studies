@@ -3,8 +3,10 @@
 // tiles of varying height, small gaps, 6 px corners, tone in tone on a dark band, densest at
 // the window edge and fading toward the text and toward the bottom, plus a rare champagne tile.
 // Two places: the right edge of the aubergine first screen of the main page (from 600 px), and
-// both edges of the closing band (navy on the main page, aubergine on the case pages). No tile is ever cut by
-// an edge: every tile lies whole inside its viewBox and the svgs are drawn at their own size.
+// both edges of the closing band (navy on the main page, aubergine on the case pages; from
+// 768 px). No tile is ever cut by an edge: every tile lies whole inside its viewBox and the svgs
+// are drawn at their own size. Tiles always stand as a group of three columns or more, never
+// as a lone column.
 
 export const COLOURS = { onAubergine: '#F3E9EF', porcelain: '#FAF8F5', champagne: '#EFDCAC' };
 export const RADIUS = 6;
@@ -28,6 +30,11 @@ const edgeFade = (distance, size) => smooth(clamp01(distance / size));
 
 // The variants of a field, one per class of window width, each at its own pixel size. The
 // width is the zone at the window edge the tiles may use; it never reaches the text.
+// towardMin: in a narrow group the columns toward the text fade only down to this share of
+// their tone, so the last column of the group still reads (the wide variants fade freely).
+// keep and thin: the chance that a place in the first column holds a tile, and how much of
+// that chance is lost toward the text (0.85 and 0.4 unless a variant says otherwise; a narrow
+// group is fuller, or it falls apart into single squares).
 export const FIELDS = {
   // the first screen has no tiles under 600 px: a column in the narrow gutter read as cut off
   // (PROMPT 02, 4.1), and beside the title there is no room that stays free at every width
@@ -36,16 +43,20 @@ export const FIELDS = {
     desk: { width: 200, height: 200, tile: 28, gap: 6, minH: 18, maxH: 52 },    // 1024 to 1279 px
     wide: { width: 300, height: 230, tile: 34, gap: 6, minH: 22, maxH: 64 },    // 1280 px and up
   },
+  // the closing band has no tiles under 768 px (PROMPT 03): beside the text there is no room
+  // for a group of three columns and its air. From 768 px a group of three columns of 20 px
+  // tiles (its inner edge 74 px from the window edge, 40 px from the widest text at 768 px),
+  // from 1024 px four columns of 28 px (inner edge 134 px, 80 px from the text at 1024 px)
   closing: {
-    phone: { width: 22, height: 220, tile: 14, gap: 4, minH: 10, maxH: 26 },
-    tablet: { width: 22, height: 200, tile: 14, gap: 4, minH: 10, maxH: 26 },
-    desk: { width: 40, height: 200, tile: 24, gap: 6, minH: 16, maxH: 44 },
-    wide: { width: 220, height: 220, tile: 34, gap: 6, minH: 22, maxH: 64 },
+    tablet: { width: 76, height: 200, tile: 20, gap: 5, minH: 14, maxH: 36, towardMin: 0.45, keep: 0.95, thin: 0.25 },   // 768 to 1023 px
+    desk: { width: 140, height: 200, tile: 28, gap: 6, minH: 18, maxH: 52, towardMin: 0.35, keep: 0.95, thin: 0.25 },    // 1024 to 1279 px
+    wide: { width: 220, height: 220, tile: 34, gap: 6, minH: 22, maxH: 64 },                     // 1280 px and up
   },
 };
 const SEEDS = { hero: 61, closing: 71 };
 // The seed of a variant follows this fixed list, so a variant keeps its drawing when another
-// one is dropped (the first screen has no phone variant since PROMPT 02).
+// one is dropped (no phone variant on the first screen since PROMPT 02, in the closing band
+// since PROMPT 03).
 const VARIANTS = ['phone', 'tablet', 'desk', 'wide'];
 
 // A tile on a dark band: the light colour of the band at 0.04 to 0.10, and now and then a
@@ -78,9 +89,10 @@ export function field(kind, name, light = COLOURS.onAubergine) {
       let h = between(rnd, v.minH, v.maxH);
       if (y + h > v.height - 2) h = v.height - 2 - y;
       if (h < v.minH) break;
-      const toward = oneColumn ? 1 : edgeFade(v.width - (x + v.tile), 0.7 * v.width);
+      const fadeOut = edgeFade(v.width - (x + v.tile), 0.7 * v.width);
+      const toward = oneColumn ? 1 : v.towardMin ? v.towardMin + (1 - v.towardMin) * fadeOut : fadeOut;
       const fade = toward * edgeFade(v.height - (y + h), 0.35 * v.height);
-      const keep = rnd() < (oneColumn ? 0.9 : 0.85 * (1 - 0.4 * (x / v.width)));
+      const keep = rnd() < (oneColumn ? 0.9 : (v.keep ?? 0.85) * (1 - (v.thin ?? 0.4) * (x / v.width)));
       if (keep && fade >= 0.05) {
         const tile = bandTile(rnd, light);
         tiles.push({ x, y, w: v.tile, h, fill: tile.fill, opacity: tile.opacity * fade });

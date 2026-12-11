@@ -332,7 +332,8 @@ a:hover {
   align-items: center;
 }
 
-/* Mosaics: drawn at their own size, at the window edge, never over the text */
+/* Mosaics: drawn at their own size, at the window edge, never over the text. Always a group
+   of three columns or more: none under 600 px, and none in the closing band under 768 px. */
 
 .mosaic {
   position: absolute;
@@ -348,15 +349,16 @@ a:hover {
   right: 0;
 }
 
-@media (max-width: 599px) {
-  .mosaic--phone {
+@media (min-width: 600px) and (max-width: 1023px) {
+  .mosaic--tablet {
     display: block;
   }
 }
 
-@media (min-width: 600px) and (max-width: 1023px) {
-  .mosaic--tablet {
-    display: block;
+/* the closing band: beside its text there is room for a group and its air from 768 px */
+@media (max-width: 767px) {
+  .closing .mosaic {
+    display: none;
   }
 }
 
@@ -1182,6 +1184,45 @@ a:hover {
 .footer p {
   margin: 0;
   max-width: none;
+}
+
+/* The legal line: on one line with its dots when it fits, its parts one under another without
+   dots when it does not. No width decides it, the flex line breaking does. The line with its
+   dots (.legal__line, never wrapped) comes after an empty ghost, so it drops to a second flex
+   line exactly when it does not fit. Then the parts (.legal__parts) have the first line to
+   themselves and its whole width, and the line hangs below it, clipped: its margin of -1lh
+   keeps it out of the height. While the line fits, it takes all the free space (flex-grow), the
+   parts get less than a pixel, and their text size falls to 0 through the container units. A
+   screen reader reads the parts in order; the line with its dots is hidden from it. */
+.legal {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  min-width: 0;
+  overflow: clip;
+}
+
+.legal__parts {
+  flex: 1 1 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.legal__part {
+  display: block;
+  font-size: clamp(0px, (100cqw - 1px) * 9999, 1em);
+}
+
+.legal__ghost {
+  flex: 0 0 0;
+  height: 1lh;
+}
+
+.footer .legal__line {
+  flex: 1000000 0 auto;
+  margin-bottom: -1lh;
+  white-space: nowrap;
 }
 
 .footer a {

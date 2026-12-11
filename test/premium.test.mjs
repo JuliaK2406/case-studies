@@ -55,7 +55,7 @@ test('a title with the | mark: two parts in their own elements on the page; whol
     assert.equal(decode(page.match(/<meta property="og:image:alt" content="([^"]*)">/)[1]), tab);
     for (const other of SLUGS.filter((slug) => slug !== entry.slug)) {
       const card = between(built.pages[`${other}/index.html`], `<a class="more-card" href="../${entry.slug}/">`, '</a>');
-      assert.ok(decode(card).includes(`<span class="more-card__title">${full}</span>`), `${entry.slug}: its card on the page of ${other}`);
+      assert.ok(decode(plain(card)).includes(`<span class="more-card__title">${full}</span>`), `${entry.slug}: its card on the page of ${other}`);
     }
   }
   for (const [name, html] of Object.entries(built.pages)) assert.ok(!/\s\|\s+to\s/.test(decode(html)), `${name}: no | mark of a title left`);
