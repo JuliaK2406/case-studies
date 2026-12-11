@@ -323,6 +323,10 @@ export async function verify(folder) {
   }
 }
 
+// The long dash itself never goes into the printout (it would travel on into a report): it is
+// shown as [long dash].
+const shown = (text) => String(text).replace(/\u2014/g, '[long dash]');
+
 export function formatReport(results) {
   const lines = ['| Case | Version | Words checked | Differences | Unexplained |', '| --- | --- | --- | --- | --- |'];
   for (const r of results) lines.push(`| ${r.name} | ${r.version} | ${r.words} | ${r.rows.length} | ${r.rows.filter((row) => row.reason.startsWith('UNEXPLAINED')).length} |`);
@@ -330,12 +334,12 @@ export function formatReport(results) {
   for (const r of results) {
     if (!r.rows.length) continue;
     lines.push(`${r.name}, ${r.version}:`);
-    for (const row of r.rows) lines.push(`  - source "${row.source}" -> site "${row.site}"  [${row.reason}]  (context: ...${row.before} | ${row.after}...)`);
+    for (const row of r.rows) lines.push(`  - source "${shown(row.source)}" -> site "${row.site}"  [${row.reason}]  (context: ...${shown(row.before)} | ${shown(row.after)}...)`);
     lines.push('');
   }
   const dashes = results.flatMap((r) => r.rows.filter((row) => row.dash).map((row) => ({ ...row, name: r.name, version: r.version })));
   lines.push(`Long dashes replaced: ${dashes.length}`);
-  for (const d of dashes) lines.push(`  - ${d.name}, ${d.version}: "...${d.before} ${d.source} ${d.after}..." -> "${d.site}"`);
+  for (const d of dashes) lines.push(`  - ${d.name}, ${d.version}: "...${shown(d.before)} ${shown(d.source)} ${shown(d.after)}..." -> "${d.site}"`);
   return lines.join('\n');
 }
 
