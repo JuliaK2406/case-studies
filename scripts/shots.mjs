@@ -1,28 +1,36 @@
-// Screenshots and browser checks through Playwright (PROMPT 01, section 11). Builds the site,
-// serves dist/ at / and at /case-studies/ and checks on the way:
-//   - no horizontal scroll at 360, 390, 768, 1024 and 1440 on the main page and every case page;
+// Screenshots and browser checks through Playwright (PROMPT 01, section 11, and PROMPT 02,
+// section 9). Builds the site, serves dist/ at / and at /case-studies/ and checks on the way:
+//   - no horizontal scroll at 360, 390, 768, 1024, 1280 and 1440 on the main page and every
+//     case page (and on the main page between those widths: 600, 700, 900, 1100);
 //   - not one request to another domain; Lora and Inter loaded from the site; every picture loaded;
 //   - the site works the same from the root and from /case-studies/ (every file found);
 //   - the five anchors of the row of faces lead to their cases, every Read the full case study
 //     button to its page, All case studies and the cards of More case studies work;
-//   - the whole main page and a case page can be walked with the keyboard, the focus always seen;
+//   - every page can be walked with the keyboard, the focus always seen;
 //   - the text of the pages is at least 17 px on the phone; no tile of a mosaic sits on a text
 //     or leaves its band;
+//   - the five faces stand in one row; the gold ring of every portrait is whole and round; the
+//     line of the path never runs through a text and the dots sit on it; a draft tag never
+//     breaks the line of a step name; at 360 the call button stands beside Julia's name, on
+//     one line; from 1000 px the heading of a chapter stays at the top while its chapter is
+//     read and never leaves it;
 //   - the weight of the first load of the main page at 390 (HTML, CSS, fonts, first-screen pictures);
 //   - the 404 page at a deep address, with its styles.
-// Then the screenshots of section 11. Options: --out <dir> (default: the folder whose name
-// starts with "screenshots 01" beside the repository), --live <url> (only the two screenshots
-// of the live site and the checks of its pages), --skip-shots (checks only).
+// Then the screenshots of PROMPT 02 (section 12). Options: --out <dir> (default: the folder
+// whose name starts with "screenshots 02" beside the repository), --live <url> (only the two
+// screenshots of the live site and the checks of its pages), --skip-shots (checks only).
 
 import { mkdir, copyFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { ROOT, loadContent, ordered } from '../src/content.mjs';
+import { ROOT, loadContent, ordered, titleParts } from '../src/content.mjs';
 import { build, ASSETS } from '../src/build.mjs';
 import { startServer, PREVIEW_BASE } from './serve.mjs';
 
-const WIDTHS = [360, 390, 768, 1024, 1440];
+const WIDTHS = [360, 390, 768, 1024, 1280, 1440];
+const BETWEEN = [600, 700, 900, 1100];
+const STICKY_WIDTHS = [1000, 1024, 1280, 1440];
 const viewport = (width) => ({ viewport: { width, height: width < 700 ? 844 : 900 }, deviceScaleFactor: width < 1024 ? 2 : 1, isMobile: width < 700, hasTouch: width < 700 });
 const results = [];
 const check = (ok, what) => {
@@ -33,8 +41,8 @@ const check = (ok, what) => {
 
 async function defaultOut() {
   const parent = path.resolve(ROOT, '..');
-  const name = (await readdir(parent)).find((entry) => /^screenshots 01\b/.test(entry));
-  return path.join(parent, name || 'screenshots 01');
+  const name = (await readdir(parent)).find((entry) => /^screenshots 02\b/.test(entry));
+  return path.join(parent, name || 'screenshots 02');
 }
 
 // Scrolls through the page so the lazy portraits load, then back to the top.
@@ -52,23 +60,29 @@ async function loadEverything(page) {
   await page.waitForTimeout(150);
 }
 
-// Facts of a loaded page: overflow, fonts, pictures, text sizes, tiles over text or out of band.
+// Facts of a loaded page: overflow, fonts, pictures, text sizes, tiles, the faces, the gold
+// rings, the path, the step names with their tags, the top bar.
 function facts(page) {
   return page.evaluate(() => {
     const loaded = (family, style = 'normal') => [...document.fonts].some((f) => f.family.replace(/"/g, '') === family && f.style === style && f.status === 'loaded');
     const imgs = [...document.images];
     const box = (node) => node.getBoundingClientRect();
     const intersects = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-    // the lines of text themselves (not the boxes of their blocks), plus buttons and faces
-    const texts = [];
-    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (!node.textContent.trim() || node.parentElement.closest('svg, .sr-only')) continue;
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      texts.push(...[...range.getClientRects()].filter((b) => b.width && b.height));
-    }
+    const clientWidth = document.documentElement.clientWidth;
+    // the lines of text themselves (not the boxes of their blocks)
+    const textRects = (root, keep = () => true) => {
+      const out = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.textContent.trim() || node.parentElement.closest('svg, .sr-only') || !keep(node)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        out.push(...[...range.getClientRects()].filter((b) => b.width && b.height));
+      }
+      return out;
+    };
+    const texts = textRects(document.querySelector('main'));
     texts.push(...[...document.querySelectorAll('main .btn, main .face, main img')].map(box).filter((b) => b.width && b.height));
     const tileProblems = [];
     for (const svg of document.querySelectorAll('svg.mosaic')) {
@@ -81,20 +95,105 @@ function facts(page) {
         if (texts.some((t) => intersects(t, rb))) tileProblems.push(`a tile at ${Math.round(rb.left)},${Math.round(rb.top)} sits on a text`);
       }
     }
-    const sizes = [...document.querySelectorAll('.prose p, .prose li, .step p, .testimonial__text p')].map((n) => parseFloat(getComputedStyle(n).fontSize));
+    const sizes = [...document.querySelectorAll('.prose p, .prose li, .path__step p, .voice__text p, .testimonial p')].map((n) => parseFloat(getComputedStyle(n).fontSize));
     const faces = [...document.querySelectorAll('.face')];
     const names = [...document.querySelectorAll('.face__name')].map(box);
+    // the portraits in the gold ring: round, whole, the photo in the middle of its ring
+    const rings = [...document.querySelectorAll('.medallion')].map((ring) => {
+      const r = box(ring);
+      const img = ring.querySelector('img');
+      const i = box(img);
+      const style = getComputedStyle(ring);
+      return {
+        round: Math.abs(r.width - r.height) <= 0.5 && Math.abs(i.width - i.height) <= 0.5 && style.borderTopLeftRadius === '50%' && getComputedStyle(img).borderTopLeftRadius === '50%',
+        whole: r.left >= -0.5 && r.right <= clientWidth + 0.5,
+        centred: Math.abs((i.left - r.left) - (r.right - i.right)) <= 0.6 && Math.abs((i.top - r.top) - (r.bottom - i.bottom)) <= 0.6,
+        gold: style.borderTopWidth === '1px' && style.borderTopStyle === 'solid' && style.borderTopColor === 'rgb(184, 155, 94)',
+        size: Math.round(i.width),
+      };
+    });
+    // the path: the gold line (the ::before of the list) and the dots on it; no text on the line
+    const paths = [...document.querySelectorAll('ol.path')].map((ol) => {
+      const o = box(ol);
+      const cs = getComputedStyle(ol, '::before');
+      const vertical = cs.width === '1px';
+      const line = vertical
+        ? { left: o.left + parseFloat(cs.left), right: o.left + parseFloat(cs.left) + 1, top: o.top + parseFloat(cs.top), bottom: o.bottom - parseFloat(cs.bottom) }
+        : { left: o.left + parseFloat(cs.left), right: o.right - parseFloat(cs.right), top: o.top + parseFloat(cs.top), bottom: o.top + parseFloat(cs.top) + 1 };
+      const middle = vertical ? (line.left + line.right) / 2 : (line.top + line.bottom) / 2;
+      const dots = [...ol.querySelectorAll('.path__dot')].map(box);
+      const onLine = dots.length === 3 && dots.every((d) => Math.abs((vertical ? (d.left + d.right) / 2 : (d.top + d.bottom) / 2) - middle) <= 1);
+      const words = [...textRects(ol, (node) => !node.parentElement.closest('.path__dot')), ...[...ol.querySelectorAll('.tag')].map(box)];
+      return { vertical, onLine, crossed: words.some((t) => intersects(t, line)), spans: vertical ? line.bottom - line.top : line.right - line.left };
+    });
+    // the name of a step and its draft tag on one line
+    const steps = [...document.querySelectorAll('.path__title')].map((h) => {
+      const hb = box(h);
+      const tag = h.querySelector('.tag');
+      return hb.height <= parseFloat(getComputedStyle(h).lineHeight) * 1.5 && (!tag || (box(tag).top >= hb.top - 1 && box(tag).bottom <= hb.bottom + 1));
+    });
+    // the top bar: Julia's name and the call button in one row, apart, the button on one line
+    const brand = document.querySelector('.topbar .brand');
+    const call = document.querySelector('.topbar .btn');
+    let topbar = null;
+    if (brand && call) {
+      const b = box(brand);
+      const c = box(call);
+      const range = document.createRange();
+      range.selectNodeContents(call.firstChild);
+      topbar = { shown: c.width > 0 && c.height > 0, oneRow: Math.abs((b.top + b.bottom) / 2 - (c.top + c.bottom) / 2) <= 2, apart: c.left >= b.right + 8, oneLine: range.getClientRects().length === 1, inside: c.right <= clientWidth + 0.5, height: Math.round(c.height) };
+    }
     return {
       faceRows: new Set(faces.map((f) => Math.round(box(f).top))).size,
       faceCount: faces.length,
       namesOverlap: names.some((b, i) => i > 0 && names[i - 1].top === b.top && b.left < names[i - 1].right),
       scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
+      clientWidth,
       fonts: { lora: loaded('Lora'), inter: loaded('Inter'), loraItalic: loaded('Lora', 'italic') },
       brokenImages: imgs.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.currentSrc || img.src),
       minText: sizes.length ? Math.min(...sizes) : null,
       tileProblems: [...new Set(tileProblems)],
+      rings,
+      paths,
+      steps,
+      topbar,
     };
+  });
+}
+
+// From 1000 px: scrolls through a case page and watches the heading of every chapter. It must
+// never leave its chapter (so it never covers the text of the next one), and while its chapter
+// fills the top of the window it stays at its place at the top.
+function stickyChapters(page) {
+  return page.evaluate(async () => {
+    const chapters = [...document.querySelectorAll('.chapter')];
+    const problems = [];
+    let stuck = 0;
+    const height = document.documentElement.scrollHeight;
+    for (let y = 0; y < height; y += 120) {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+      for (const chapter of chapters) {
+        const title = chapter.querySelector('.chapter__title');
+        if (!title) continue;
+        const c = chapter.getBoundingClientRect();
+        const t = title.getBoundingClientRect();
+        const name = title.textContent.trim();
+        if (t.top < c.top - 0.5 || t.bottom > c.bottom + 0.5) problems.push(`"${name}" leaves its chapter`);
+        // the heading sticks once its own place (the top of the chapter and its padding) has
+        // gone above the window top, and as long as the chapter still has room under it
+        const top = parseFloat(getComputedStyle(title).top);
+        const pad = getComputedStyle(chapter);
+        const own = c.top + parseFloat(pad.paddingTop);
+        const room = c.bottom - parseFloat(pad.paddingBottom) - t.height;
+        if (Number.isFinite(top) && own < top - 1 && room > top + 1) {
+          if (Math.abs(t.top - top) > 1) problems.push(`"${name}" does not stay at the top (${Math.round(t.top)} px)`);
+          else stuck += 1;
+        }
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return { problems: [...new Set(problems)], stuck };
   });
 }
 
@@ -132,6 +231,13 @@ async function walkKeyboard(page, label) {
   check(unique.size >= total, `${label}: the keyboard reaches all ${total} links (${unique.size} reached)`);
 }
 
+// A screenshot of one element of the page.
+async function shotOf(page, selector, out, name) {
+  const el = await page.$(selector);
+  await el.screenshot({ path: path.join(out, name) });
+  console.log(`  ${name}`);
+}
+
 export async function run({ out, live = '', shots = true }) {
   await mkdir(out, { recursive: true });
   const content = await loadContent();
@@ -164,7 +270,8 @@ export async function run({ out, live = '', shots = true }) {
       return results;
     }
 
-    // every page at every width: overflow, requests, fonts, pictures, text size, tiles
+    // every page at every width: overflow, requests, fonts, pictures, text size, tiles, faces,
+    // rings, the path, the step names, the top bar
     for (const width of WIDTHS) {
       const context = await browser.newContext(viewport(width));
       for (const name of ['', ...slugs]) {
@@ -180,6 +287,40 @@ export async function run({ out, live = '', shots = true }) {
         if (width <= 390 && f.minText !== null) check(f.minText >= 17, `${label}: text at least 17 px on the phone (smallest ${f.minText})`);
         check(f.tileProblems.length === 0, `${label}: tiles stay off the text and inside their band${f.tileProblems.length ? `: ${f.tileProblems.join(', ')}` : ''}`);
         if (!name && f.faceCount <= 5) check(f.faceRows === 1 && !f.namesOverlap, `${label}: the ${f.faceCount} faces stand in one row, names apart`);
+        const expected = name ? (width >= 900 ? 240 : width >= 600 ? 160 : 120) : (width >= 1024 ? 208 : width >= 600 ? 160 : 120);
+        const ringsOk = f.rings.length === (name ? 1 : cases.length) && f.rings.every((r) => r.round && r.whole && r.centred && r.gold && r.size === expected);
+        check(ringsOk, `${label}: the gold rings of the portraits are whole and round, ${expected} px (${f.rings.map((r) => `${r.size}${r.round && r.whole && r.centred && r.gold ? '' : ' bad'}`).join(', ')})`);
+        if (!name) {
+          const pathsOk = f.paths.length === cases.length && f.paths.every((p) => p.onLine && !p.crossed && p.spans > 100 && p.vertical === width < 1024);
+          check(pathsOk, `${label}: the dots sit on the gold line of each path and the line runs through no text (${width < 1024 ? 'down the left' : 'across'})`);
+          check(f.steps.length === 3 * cases.length && f.steps.every(Boolean), `${label}: every step name stands on one line with its draft tag`);
+        }
+        const t = f.topbar;
+        check(t && t.shown && t.oneRow && t.apart && t.oneLine && t.inside, `${label}: the call button stands in the top bar beside Julia's name, on one line (${t ? `${t.height} px high` : 'missing'})`);
+        await page.close();
+      }
+      await context.close();
+    }
+
+    // the main page between the widths above: no scroll, no tile on a text
+    for (const width of BETWEEN) {
+      const context = await browser.newContext(viewport(width));
+      const { page } = await openPage(context, `${base}/`, origin);
+      await loadEverything(page);
+      const f = await facts(page);
+      const ok = f.scrollWidth <= f.clientWidth && f.tileProblems.length === 0 && f.paths.every((p) => p.onLine && !p.crossed) && f.steps.every(Boolean) && f.faceRows === 1;
+      check(ok, `${width} index: no scroll, tiles off the text, the faces in one row, the path and the step names in order${f.tileProblems.length ? `: ${f.tileProblems.join(', ')}` : ''}`);
+      await context.close();
+    }
+
+    // the headings of the chapters from 1000 px
+    for (const width of STICKY_WIDTHS) {
+      const context = await browser.newContext({ ...viewport(width), reducedMotion: 'reduce' });
+      for (const slug of slugs) {
+        const { page } = await openPage(context, `${base}/${slug}/`, origin);
+        await page.evaluate(() => document.fonts.ready);
+        const s = await stickyChapters(page);
+        check(s.problems.length === 0 && s.stuck > 0, `${width} ${slug}: the chapter headings stay at the top while their chapter is read and never leave it (${s.stuck} positions held)${s.problems.length ? `: ${s.problems.join(', ')}` : ''}`);
         await page.close();
       }
       await context.close();
@@ -214,8 +355,8 @@ export async function run({ out, live = '', shots = true }) {
         await page.goto(`${base}/`, { waitUntil: 'load' });
         await page.click(`a.btn--secondary[href="${entry.slug}/"]`);
         await page.waitForLoadState('load');
-        const h1 = await page.textContent('h1');
-        check(h1.startsWith(entry.title), `Read the full case study of ${entry.name} opens her page`);
+        const h1 = (await page.textContent('h1')).replace(/\s+/g, ' ').trim();
+        check(h1 === titleParts(entry.title).full, `Read the full case study of ${entry.name} opens her page`);
         await page.click('a.back');
         await page.waitForLoadState('load');
         check(new URL(page.url()).pathname === `${PREVIEW_BASE}/`, `All case studies on ${entry.slug} leads to the main page`);
@@ -232,10 +373,10 @@ export async function run({ out, live = '', shots = true }) {
       await context.close();
     }
 
-    // the keyboard
+    // the keyboard on every page
     for (const width of [390, 1440]) {
       const context = await browser.newContext({ ...viewport(width), reducedMotion: 'reduce' });
-      for (const name of ['', 'rimma']) {
+      for (const name of ['', ...slugs]) {
         const { page } = await openPage(context, `${base}/${name ? `${name}/` : ''}`, origin);
         await loadEverything(page);
         await walkKeyboard(page, `keyboard ${width} ${name || 'index'}`);
@@ -276,48 +417,33 @@ export async function run({ out, live = '', shots = true }) {
       check(status === 404 && look.h1 === 'Page not found' && look.font.includes('Lora') && look.bg === 'rgb(250, 248, 245)' && outside.length === 0, `404 at a deep address: our page with its styles (${status}, ${look.h1}, ${look.font.split(',')[0]})`);
       await shot(page, '1440-404.png', { fullPage: true });
       await context.close();
-      const phone = await browser.newContext(viewport(390));
-      const small = await openPage(phone, `${base}/nope/`, origin);
-      await small.page.evaluate(() => document.fonts.ready);
-      await shot(small.page, '390-404.png', { fullPage: true });
-      await phone.close();
     }
 
     if (shots) {
-      // the main page: whole at 390, 768, 1440; first screen at 390 and 1440; blocks close
-      const lengths = cases.map((entry) => ({ slug: entry.slug, words: ['challenge', 'transformation', 'result'].reduce((n, k) => n + entry.short[k].split(/\s+/).length, 0) }));
-      const longest = lengths.reduce((a, b) => (b.words > a.words ? b : a)).slug;
-      const shortest = lengths.reduce((a, b) => (b.words < a.words ? b : a)).slug;
-      for (const width of [390, 768, 1440]) {
+      // the main page: whole at 390, 768, 1440; the first screen at 390 and 1440; every case
+      // block at 1440; Rimma and Angela at 390 (four quotes and a long title; a short title and
+      // a large line that is a whole paragraph); Rimma at 1024 and Kateryna at 768, as in the
+      // sketch
+      const blocks = { 390: ['rimma', 'angela'], 768: ['kateryna'], 1024: ['rimma'], 1440: slugs };
+      for (const width of [390, 768, 1024, 1440]) {
         const context = await browser.newContext(viewport(width));
         const { page } = await openPage(context, `${base}/`, origin);
         await loadEverything(page);
-        await shot(page, `${width}-index-full.png`, { fullPage: true });
-        if (width !== 768) {
-          await shot(page, `${width}-index-first-screen.png`, { fullPage: false });
-          for (const slug of [longest, shortest]) {
-            const el = await page.$(`#${slug}`);
-            await el.screenshot({ path: path.join(out, `${width}-index-block-${slug}.png`) });
-            console.log(`  ${width}-index-block-${slug}.png`);
-          }
-        }
+        if (width !== 1024) await shot(page, `${width}-index-full.png`, { fullPage: true });
+        if (width === 390 || width === 1440) await shot(page, `${width}-index-first-screen.png`, { fullPage: false });
+        for (const slug of blocks[width]) await shotOf(page, `#${slug}`, out, `${width}-index-block-${slug}.png`);
         await context.close();
       }
-      // every case page whole at 390 and 1440; the testimonial and the closing band close
+      // every case page whole at 390 and 1440; the first screen and the testimonial of
+      // Kateryna (as in the sketch) and Rimma's eight quotes
       for (const width of [390, 1440]) {
         const context = await browser.newContext(viewport(width));
         for (const slug of slugs) {
           const { page } = await openPage(context, `${base}/${slug}/`, origin);
           await loadEverything(page);
           await shot(page, `${width}-case-${slug}-full.png`, { fullPage: true });
-          if (slug === 'rimma' || slug === 'kateryna') {
-            const area = await page.evaluate(() => {
-              const a = document.querySelector('.testimonial').getBoundingClientRect();
-              const b = document.querySelector('.closing').getBoundingClientRect();
-              return { x: 0, y: Math.max(0, a.top + window.scrollY - 24), width: document.documentElement.clientWidth, height: b.bottom - a.top + 24 };
-            });
-            await shot(page, `${width}-case-${slug}-testimonial-closing.png`, { fullPage: true, clip: area });
-          }
+          if (slug === 'kateryna') await shot(page, `${width}-case-kateryna-first-screen.png`, { fullPage: false });
+          if (slug === 'kateryna' || slug === 'rimma') await shotOf(page, '.chapter--voice', out, `${width}-case-${slug}-testimonial.png`);
           await page.close();
         }
         await context.close();

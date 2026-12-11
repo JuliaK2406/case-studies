@@ -10,9 +10,10 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 // The places of a portrait and their size on the page, in CSS pixels (the largest the layout
-// draws them): the row of faces under the title, the block of a case on the main page, the
-// head of a case page and the cards of More case studies.
-export const PLACES = { strip: 96, block: 112, head: 240, card: 72 };
+// draws them): the row of faces under the title, the portrait in the gold ring of a case on the
+// main page (120 px on the phone, 160 px from 600 px, 208 px from 1024 px), the one in the head
+// of a case page (240 px from 900 px) and the cards of More case studies.
+export const PLACES = { strip: 96, block: 208, head: 240, card: 72 };
 export const QUALITY = 82;
 // Transparent pixels (the edges of rimma.png) are laid on the page colour, never on black.
 export const BACKGROUND = '#FAF8F5';

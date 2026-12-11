@@ -68,9 +68,10 @@ test('the main page shows the cases in Julia\'s order, in the row of faces and i
 
 test('every page carries the labels of PROMPT 01 (section 7) and nothing else of its own', () => {
   const home = built.pages['index.html'];
-  for (const text of ['Client Case Studies', 'Mosaic of Life Mentorship', 'The Challenge', 'The Transformation', 'The Result', 'Read the full case study', 'Rimma says:', 'Kateryna says:', 'Skip to content', 'Book a call', 'juliakrylova.com', 'Mastermind Global B.V. \u00B7 KVK 88166473 \u00B7 Amsterdam']) {
+  for (const text of ['Client Case Studies', 'Mosaic of Life Mentorship', 'Case study', 'The Challenge', 'The Transformation', 'The Result', 'Read the full case study', 'Rimma says', 'Kateryna says', 'Skip to content', 'Book a call', 'juliakrylova.com', 'Mastermind Global B.V. \u00B7 KVK 88166473 \u00B7 Amsterdam']) {
     assert.ok(decode(home).includes(text), text);
   }
+  assert.ok(!home.includes('says:'), 'the label "{name} says" has no colon since PROMPT 02 (it stands on a line of its own)');
   for (const name of casePages()) {
     const html = decode(built.pages[name]);
     for (const text of ['All case studies', 'Case study', 'More case studies', 'Strategic mentoring for ambitious women leaders who want more influence, visibility, and sustainable growth']) assert.ok(html.includes(text), `${name}: ${text}`);
@@ -237,9 +238,11 @@ test('while published is false: noindex on every page, Disallow in robots.txt, t
   for (const [name, html] of Object.entries(built.pages)) assert.ok(html.includes('<meta name="robots" content="noindex">'), name);
   assert.equal(await readFile(path.join(built.dir, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
   const count = (html) => (html.match(/class="tag tag--draft"/g) || []).length;
-  // main page: Rimma's three blocks and her quote, Angela's three blocks, the closing phrase
+  // main page: after the names of Rimma's three steps and after "Rimma says", after the names of
+  // Angela's three steps, after the closing phrase
   assert.equal(count(built.pages['index.html']), 3 + 1 + 3 + 1);
-  // Rimma's page: the heading and her quotes, the closing phrase; the other pages: the closing phrase only
+  // Rimma's page: beside "01 Case study", beside the heading of her quotes, after the closing
+  // phrase; the other pages: the closing phrase only
   assert.equal(count(built.pages['rimma/index.html']), 3);
   for (const slug of ['kateryna', 'anna', 'angela', 'dorottya']) assert.equal(count(built.pages[`${slug}/index.html`]), 1, slug);
 });
@@ -251,18 +254,19 @@ test('the 404 page takes its paths from the site address, so it works at any dep
   assert.ok(!html.includes('rel="canonical"'));
 });
 
-test('a case page: the head, the full text with its headings, the testimonial and the four other cases', () => {
+test('a case page: the head, the full text in chapters, the testimonial and the four other cases', () => {
   const html = built.pages['kateryna/index.html'];
-  assert.ok(html.includes('<h1 class="story__title" id="page-title">From chaos and uncertainty to a new career chapter, inner stability, and a reclaimed sense of self</h1>'));
-  assert.ok(html.includes('<h2>The key pivot</h2>'));
+  assert.ok(html.includes('<h1 class="story__title" id="page-title"><span class="t-from">From chaos and uncertainty</span> <span class="t-to">to a new career chapter, inner stability, and a reclaimed sense of self</span></h1>'));
+  assert.ok(html.includes('<h2 class="chapter__title">The key pivot</h2>'));
   assert.ok(html.includes('<h3>Foundation and daily life</h3>'));
   assert.ok(html.includes('Kateryna, 37y.o, Houston, USA.<br>'));
-  assert.ok(html.includes('<h2 class="testimonial__title" id="testimonial-title">Kateryna\u2019s testimonial</h2>'));
+  assert.ok(html.includes('<h2 class="chapter__title" id="testimonial-title">Kateryna\u2019s testimonial</h2>'));
+  assert.equal((html.match(/<section class="chapter">/g) || []).length, 6, 'one chapter per ## section of the document');
   assert.ok(!html.includes('Katerina'), 'one spelling of the name');
   const more = [...html.matchAll(/<a class="more-card" href="\.\.\/([a-z0-9-]+)\/">/g)].map((m) => m[1]);
   assert.deepEqual(more, ['rimma', 'anna', 'angela', 'dorottya']);
   const rimma = built.pages['rimma/index.html'];
-  const quotes = rimma.slice(rimma.indexOf('testimonial__text')).match(/<p>\u201C[^<]*\u201D<\/p>/g);
+  const quotes = rimma.slice(rimma.indexOf('<blockquote class="testimonial">')).match(/<p>\u201C[^<]*\u201D<\/p>/g);
   assert.equal(quotes.length, 8, 'Rimma says: eight quotes, each a line of its own');
   for (const name of casePages()) assert.ok(!/<hr>/.test(built.pages[name]), `${name}: the *** line is a block, not a rule`);
 });

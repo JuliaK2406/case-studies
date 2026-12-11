@@ -2,9 +2,9 @@
 order: 3
 slug: anna
 name: Anna
-title: From overload and scattered effort to clearer direction, stronger positioning, and real progress
+title: "From overload and scattered effort | to clearer direction, stronger positioning, and real progress"
 photo: anna.png
-crop: { left: 380, top: 180, size: 540 }
+crop: { left: 350, top: 215, size: 430 }
 profile:
   network: Instagram
   url: https://www.instagram.com/annaviolinbe/
@@ -19,7 +19,7 @@ short:
   result: |-
     Within two months, Anna shifted from a reactive to a proactive professional stance. She built a coherent brand, gained deeper internal calm despite a heavy workload, and started receiving immediate validation from the industry regarding her new, more authoritative status.
   quote: |-
-    “Julia helped me build a system for both career realization and life resilience. I moved from reactive networking to strategic engagement and already see real opportunities opening up. My professional story is now much more precise, and I noticed an immediate external response - I am perceived as a significantly stronger and more authoritative professional. I have become calmer and more composed, and I have begun to internally permit myself to operate on a larger scale.”
+    **“Julia helped me build a system for both career realization and life resilience.** I moved from reactive networking to strategic engagement and already see real opportunities opening up. My professional story is now much more precise, and I noticed an immediate external response - I am perceived as a significantly stronger and more authoritative professional. I have become calmer and more composed, and I have begun to internally permit myself to operate on a larger scale.”
 ---
 
 ## Client profile

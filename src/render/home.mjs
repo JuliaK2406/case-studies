@@ -1,18 +1,25 @@
-// The main page: the aubergine first screen with the title and the tiles, the row of faces
-// (each a link to its case below), the cases in Julia's order with the three blocks, the
-// client's words and the button to the full case study, the navy closing band, the footer.
+// The main page: the aubergine first screen (a short gold line, the line in capitals, the title,
+// the tiles), the row of faces (each a link to its case below), the cases in Julia's order, each
+// laid out like the spread of a magazine (the number and Case study, the title in two tones,
+// the portrait in a thin gold ring; the three steps as a path on a gold line; her words with
+// the first line large, and the button to the full case study), the navy closing band, the
+// footer.
 
-import { fill } from '../content.mjs';
-import { renderBlock } from '../markdown.mjs';
+import { fill, quoteParts } from '../content.mjs';
+import { renderBlock, renderInline } from '../markdown.mjs';
 import { fieldSvgs } from './mosaic.mjs';
-import { esc, head, page, portrait, profileLink, hiddenAround, draftTag, closing, ARROW_RIGHT } from './parts.mjs';
+import { esc, head, page, portrait, who, caseLabel, titleHtml, hiddenAround, draftTag, closing, ARROW_RIGHT } from './parts.mjs';
 
-// The client's words with "{Name} says:" before them in upright type, inside the first
-// paragraph, as Julia writes it.
-export function quoteHtml(ctx, entry, says) {
-  const html = renderBlock(entry.short.quote).trim();
-  const lead = `<span class="quote__says">${esc(says)}</span>${draftTag(ctx, `${entry.file} quote`)} `;
-  return html.replace(/^<p>/, `<p>${lead}`);
+// The client's words: the large line (the words between ** and ** at the very start of the
+// quote) in a paragraph of its own, then the rest in smaller type. When the large line ends
+// inside a paragraph, the rest of that paragraph opens the smaller text. Without the mark the
+// whole quote is in smaller type.
+export function voiceHtml(quote) {
+  const { lead, rest } = quoteParts(quote);
+  const parts = [];
+  if (lead) parts.push(`<p class="voice__lead">${renderInline(lead)}</p>`);
+  if (rest.trim()) parts.push(renderBlock(rest).trim());
+  return parts.join('\n');
 }
 
 function faces(ctx, cases) {
@@ -22,37 +29,42 @@ ${items}
   </ul>`;
 }
 
+// One case. Odd cases (01, 03, 05) carry the portrait on the right from 900 px, even ones on
+// the left, so the page never reads as a column of the same block. The numbers in the dots of
+// the path are drawn for the eye only: the list itself tells a screen reader the order.
 function caseBlock(ctx, entry, index) {
   const L = ctx.site.labels;
   const key = (part) => `${entry.file} ${part}`;
-  const step = (part, label) => `      <section class="step">
-        <h3 class="step__title">${esc(label)}${draftTag(ctx, key('short'))}</h3>
+  const step = (n, part, label) => `      <li class="path__step"><span class="path__dot" aria-hidden="true">${n}</span><h3 class="path__title caps">${esc(label)}${draftTag(ctx, key('short'))}</h3>
         ${renderBlock(entry.short[part]).trim()}
-      </section>`;
+      </li>`;
   const says = fill(L.says, { name: entry.name });
   const read = hiddenAround(L.read_full, fill(L.read_full_hidden, { name: entry.name }));
-  return `<article class="case section${index % 2 ? ' section--deep' : ''}" id="${esc(entry.slug)}" aria-labelledby="${esc(entry.slug)}-title">
+  const classes = ['case', 'section', ...(index % 2 ? ['section--deep', 'case--flip'] : [])].join(' ');
+  return `<article class="${classes}" id="${esc(entry.slug)}" aria-labelledby="${esc(entry.slug)}-title">
   <div class="container">
-    <div class="case__head">
-      ${portrait(ctx, entry, 'block', { alt: fill(L.portrait_alt, { name: entry.name }), eager: index === 0, className: 'case__portrait' })}
-      <div class="case__who">
-        <p class="case__name caps">${esc(entry.name)}</p>
-        ${profileLink(ctx, entry)}
+    <header class="case__head">
+      <div class="case__intro">
+        ${caseLabel(ctx, index)}
+        <h2 class="case__title" id="${esc(entry.slug)}-title">${titleHtml(entry.title)}</h2>
       </div>
+      ${who(ctx, entry, 'block', { eager: index === 0 })}
+    </header>
+    <ol class="path" role="list">
+${step(1, 'challenge', L.challenge)}
+${step(2, 'transformation', L.transformation)}
+${step(3, 'result', L.result)}
+    </ol>
+    <div class="voice">
+      <span class="voice__mark" aria-hidden="true">&ldquo;</span>
+      <div class="voice__body">
+        <p class="voice__says caps">${esc(says)}${draftTag(ctx, key('quote'))}</p>
+        <blockquote class="voice__text">
+          ${voiceHtml(entry.short.quote)}
+        </blockquote>
+      </div>
+      <p class="voice__more"><a class="btn btn--secondary" href="${esc(entry.slug)}/"${read.aria}>${read.html}${ARROW_RIGHT}</a></p>
     </div>
-    <h2 class="case__title" id="${esc(entry.slug)}-title">${esc(entry.title)}</h2>
-    <div class="steps">
-${step('challenge', L.challenge)}
-${step('transformation', L.transformation)}
-${step('result', L.result)}
-    </div>
-    <figure class="quote">
-      <span class="quote__mark" aria-hidden="true">&ldquo;</span>
-      <blockquote class="quote__text">
-        ${quoteHtml(ctx, entry, says)}
-      </blockquote>
-    </figure>
-    <a class="btn btn--secondary" href="${esc(entry.slug)}/"${read.aria}>${read.html}${ARROW_RIGHT}</a>
   </div>
 </article>`;
 }

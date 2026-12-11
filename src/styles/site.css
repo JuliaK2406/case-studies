@@ -1,40 +1,47 @@
 /* Layout of the case studies site, in the language of the program page (own-your-mosaic):
    porcelain pages, navy text, Lora headings and quotes, Inter text, gold for the call button
-   and thin lines only, aubergine for the first screen, the quote line and the small labels.
-   Blocks alternate porcelain and porcelain-deep. No shadows, no gradients, no script; the
-   only movement is the smooth jump to a case, and only when the visitor allows motion. */
+   and thin lines only, aubergine for the first screen and the small labels. Blocks alternate
+   porcelain and porcelain-deep. Since PROMPT 02 a case reads like the spread of a magazine:
+   few boxes, more air and type, one large portrait in a thin gold ring, the title in two
+   tones (where she started, quietly; where she arrived, in full voice), the three steps as a
+   numbered path on a gold line, her first sentence large. No shadows, no gradients, no script;
+   the only movement is the smooth jump to a case, and only when the visitor allows motion. */
 
 :root {
   /* the row of faces under the title: on the phone five circles share one row whatever the
      width (360 px gives 53 px circles), 56 px at most */
   --face: clamp(44px, calc((100vw - 64px) / 5 - 6px), 56px);
   --face-ring: 3px;          /* the light ring around each face */
-  --block-face: 88px;        /* the portrait of a case on the main page */
-  --head-face: 112px;        /* the portrait in the head of a case page */
   --card-face: 64px;         /* the portraits of More case studies */
-  --case-title-size: clamp(1.625rem, 1.25rem + 1.52vw, 2.625rem);  /* 26 to 42 px, Lora */
-  --story-title-size: clamp(1.75rem, 1.19rem + 2.29vw, 3.25rem);   /* 28 to 52 px, Lora: titles of up to 100 characters */
-  --prose-h2-size: clamp(1.625rem, 1.45rem + 0.76vw, 2.125rem);   /* 26 to 34 px */
-  --prose-h3-size: clamp(1.1875rem, 1.12rem + 0.29vw, 1.375rem);  /* 19 to 22 px */
-  --quote-home-size: clamp(1.125rem, 1.08rem + 0.19vw, 1.25rem);  /* 18 to 20 px, Lora italic */
-  --testimonial-size: clamp(1.0625rem, 1.016rem + 0.19vw, 1.1875rem); /* 17 to 19 px, Lora */
-  --closing-size: clamp(1.5rem, 1.23rem + 1.14vw, 2.25rem);       /* 24 to 36 px, Lora */
+  --medallion: 120px;        /* the portrait in the gold ring: 120 px, 160 px from 600, 208 px from 1024 */
+  --medallion-gap: 7px;      /* the background between the photo and the ring */
+  --case-gap: clamp(3.5rem, 2.4rem + 5vw, 7rem);                   /* air above and under a case */
+  --case-title-size: clamp(1.75rem, 1.32rem + 1.9vw, 3rem);        /* 28 to 48 px, Lora */
+  --from-size: clamp(1.1875rem, 1.03rem + 0.67vw, 1.625rem);       /* 19 to 26 px, Lora italic */
+  --story-title-size: clamp(1.875rem, 1.3rem + 2.5vw, 3.5rem);     /* 30 to 56 px, Lora */
+  --story-from-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.875rem);    /* 20 to 30 px, Lora italic */
+  --lead-quote-size: clamp(1.5rem, 1.2rem + 1.33vw, 2.375rem);     /* 24 to 38 px, Lora italic */
+  --voice-size: clamp(1.0625rem, 1.02rem + 0.19vw, 1.1875rem);     /* 17 to 19 px, Lora italic */
+  --mark-size: clamp(4.5rem, 3.6rem + 4vw, 7rem);                  /* the champagne quote mark */
+  --prose-h2-size: clamp(1.625rem, 1.45rem + 0.76vw, 2.125rem);    /* 26 to 34 px */
+  --prose-h3-size: clamp(1.1875rem, 1.12rem + 0.29vw, 1.375rem);   /* 19 to 22 px */
+  --testimonial-size: clamp(1.125rem, 1.08rem + 0.19vw, 1.25rem);  /* 18 to 20 px, Lora */
+  --closing-size: clamp(1.5rem, 1.23rem + 1.14vw, 2.25rem);        /* 24 to 36 px, Lora */
 }
 
 @media (min-width: 600px) {
   :root {
     --face: 72px;
-    --block-face: 104px;
-    --head-face: 160px;
+    --medallion: 160px;
   }
 }
 
 @media (min-width: 1024px) {
   :root {
     --face: 96px;
-    --block-face: 112px;
-    --head-face: 240px;
     --card-face: 72px;
+    --medallion: 208px;
+    --medallion-gap: 9px;
   }
 }
 
@@ -142,6 +149,11 @@ a:hover {
   color: var(--text-muted);
 }
 
+/* a number and the word joined to it by a hyphen stay on one line (12-month) */
+.nowrap {
+  white-space: nowrap;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -152,6 +164,13 @@ a:hover {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Selected text in the champagne tone of the brand */
+
+::selection {
+  background: rgba(239, 220, 172, 0.7);
+  color: var(--navy);
 }
 
 /* The link for the keyboard: hidden above the window until it gets the focus */
@@ -271,14 +290,18 @@ a:hover {
   border: 1px dashed var(--aubergine);
 }
 
-.hero .tag--draft,
 .closing .tag--draft {
   background: rgba(239, 220, 172, 0.16);
   color: var(--champagne);
   border-color: var(--champagne);
 }
+/* in the label of a case the gap of the line sets the space before the tag */
+.case__label .tag {
+  margin-left: 0;
+}
 
-/* Top bar: Julia's name on the left, the call button on the right from 900 px. Not sticky. */
+/* Top bar: Julia's name on the left, the call button on the right at every width (the main
+   page has no other call until its end). Not sticky. */
 
 .topbar {
   border-bottom: 1px solid var(--warm-grey);
@@ -304,14 +327,9 @@ a:hover {
 }
 
 .topbar__cta {
-  display: none;
-}
-
-@media (min-width: 900px) {
-  .topbar__cta {
-    display: flex;
-    align-items: center;
-  }
+  display: flex;
+  flex: none;
+  align-items: center;
 }
 
 /* Mosaics: drawn at their own size, at the window edge, never over the text */
@@ -354,13 +372,14 @@ a:hover {
   }
 }
 
-/* First screen of the main page: a short aubergine band, the line in capitals over the title,
-   the tiles at the right edge. The row of faces stands half on the band, half under it. */
+/* First screen of the main page: a short aubergine band, a short gold line and the line in
+   capitals over the title, the tiles at the right edge from 600 px. The row of faces stands
+   half on the band, half under it. */
 
 .hero {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(2rem, 1.25rem + 3vw, 4rem) calc(var(--face) / 2 + clamp(1.5rem, 1rem + 2vw, 2.75rem));
+  padding-block: clamp(2.5rem, 1.4rem + 4.4vw, 5.5rem) calc(var(--face) / 2 + clamp(1.75rem, 1rem + 3vw, 3.5rem));
   background: var(--aubergine);
   color: var(--on-aubergine);
 }
@@ -370,14 +389,26 @@ a:hover {
 }
 
 .hero__line {
-  margin: 0 0 var(--s-2);
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  margin: 0 0 var(--s-3);
   color: var(--champagne);
+}
+
+.hero__line::before {
+  content: "";
+  flex: none;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--gold);
 }
 
 .hero__title {
   margin: 0;
-  font-size: var(--h1-size);
+  font-size: clamp(2.75rem, 1.9rem + 3.6vw, 5.25rem);   /* 44 to 84 px */
   line-height: var(--leading-h1);
+  letter-spacing: -0.01em;
   color: var(--porcelain);
 }
 
@@ -464,37 +495,167 @@ a:hover {
   }
 }
 
-/* A case on the main page: the portrait with the name in capitals and the profile link, the
-   title in Lora, the three blocks, the client's words, the button to the full case study */
+/* A case on the main page, laid out like the spread of a magazine: the head (the number and
+   Case study, the title in two tones, the portrait in a gold ring with the name and the
+   profile link), the path of the three steps, her words. More air between the cases. */
+
+.case {
+  padding-block: var(--case-gap);
+}
 
 .case:first-of-type {
-  padding-top: var(--s-6);
+  padding-top: clamp(2.75rem, 2rem + 3vw, 5rem);
 }
 
+/* the head: on the phone the portrait with the name and the link in one row, the label and the
+   title under them; from 900 px the title and the portrait side by side, the portrait on the
+   right in odd cases and on the left in even ones */
 .case__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "who"
+    "intro";
+  gap: var(--s-5);
+}
+
+.case__head .who {
+  grid-area: who;
+}
+
+.case__intro {
+  grid-area: intro;
+}
+
+@media (min-width: 900px) {
+  .case__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "intro who";
+    align-items: center;
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .case--flip .case__head {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "who intro";
+  }
+}
+
+/* the label: the number of the case, a short gold line, Case study in capitals */
+.case__label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-4) var(--s-5);
-  margin-bottom: var(--s-5);
+  gap: 0.5rem 0.9em;
+  margin: 0 0 var(--s-4);
+  color: var(--aubergine);
 }
 
-.case__portrait {
+.case__num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.case__rule {
   flex: none;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--gold);
 }
 
-.case__portrait img,
-.story__portrait img {
+.case__title {
+  max-width: 22ch;
+  margin: 0;
+  font-size: var(--case-title-size);
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+}
+
+/* the title in two tones: where she started, quietly, on a line of its own; where she
+   arrived, in full voice */
+.t-from {
+  display: block;
+  margin-bottom: 0.3em;
+  font-size: var(--from-size);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.t-to {
+  display: block;
+}
+
+/* The portrait in a thin gold ring (1 px), the background of the block between the photo and
+   the ring, with the name in Lora and the profile link: beside the portrait on the phone,
+   under it from 900 px */
+
+.medallion {
+  display: block;
+  flex: none;
+  width: calc(var(--medallion) + 2 * var(--medallion-gap) + 2px);
+  height: calc(var(--medallion) + 2 * var(--medallion-gap) + 2px);
+  padding: var(--medallion-gap);
+  border: 1px solid var(--gold);
   border-radius: 50%;
 }
 
-.case__portrait img {
-  width: var(--block-face);
-  height: var(--block-face);
+.medallion img {
+  width: var(--medallion);
+  height: var(--medallion);
+  border-radius: 50%;
 }
 
-.case__name {
+.who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "photo name"
+    "photo link";
+  column-gap: var(--s-5);
+  align-items: center;
+}
+
+.who .medallion {
+  grid-area: photo;
+}
+
+.who__name {
+  grid-area: name;
+  align-self: end;
   margin: 0;
-  color: var(--aubergine);
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.who .profile {
+  grid-area: link;
+  align-self: start;
+  justify-self: start;
+}
+
+@media (min-width: 900px) {
+  .who {
+    grid-template-columns: auto;
+    grid-template-areas:
+      "photo"
+      "name"
+      "link";
+    justify-items: center;
+    text-align: center;
+  }
+
+  .who__name {
+    margin-top: var(--s-4);
+  }
+
+  .who .profile {
+    justify-self: center;
+  }
 }
 
 .profile {
@@ -510,127 +671,172 @@ a:hover {
   text-underline-offset: 3px;
 }
 
-.case__title {
-  max-width: 34ch;
-  margin-bottom: var(--head-gap);
-  font-size: var(--case-title-size);
-}
+/* The path: the three steps on one gold line (1 px), each with an aubergine dot and its
+   number; no boxes, no fills. Under 1024 px the steps follow each other and the line runs
+   down on the left; from 1024 px they stand in three columns and the line runs across the
+   whole width. A halo in the colour of the block keeps the line off the dots. */
 
-/* The three blocks: one under the other, from 1024 px in one row of equal height, the path
-   from left to right; a calm card with a thin warm grey line and the aubergine edge of
-   Julia's blocks in Gamma. */
-
-.steps {
-  display: grid;
-  gap: var(--s-4);
-}
-
-@media (min-width: 1024px) {
-  .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-5);
-  }
-}
-
-.step {
-  padding: 1.25rem 1.25rem 1.25rem calc(1.25rem - 2px);   /* a little less on the phone, for the line length */
-  border: 1px solid var(--warm-grey);
-  border-left: 3px solid var(--aubergine);
-  border-radius: var(--radius);
-  background: var(--porcelain-deep);
-}
-
-.section--deep .step {
-  background: var(--porcelain);
-}
-
-@media (min-width: 600px) {
-  .step {
-    padding: var(--s-5) var(--s-5) var(--s-5) calc(var(--s-5) - 2px);
-  }
-}
-
-.step__title {
-  margin: 0 0 var(--s-3);
-  font-size: var(--prose-h3-size);
-}
-
-.step p {
-  max-width: none;
-}
-
-.step p:last-child {
-  margin-bottom: 0;
-}
-
-@media (min-width: 1024px) {
-  .step p {
-    font-size: 1.0625rem;
-    line-height: 1.6;
-  }
-}
-
-/* The client's words, after the quote card of the program page: the aubergine line at the
-   left, the champagne mark, Lora italic, "{Name} says:" before the words in upright type */
-
-.quote {
+.path {
   position: relative;
-  max-width: 920px;
-  margin: var(--s-6) 0;
-  padding: 3.25rem var(--s-5) var(--s-5);
-  border-left: 2px solid var(--aubergine);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: var(--porcelain-deep);
+  display: grid;
+  gap: var(--s-6);
+  margin: clamp(2.25rem, 1.6rem + 2.6vw, 4rem) 0 0;
+  padding: 0 0 0 44px;
+  list-style: none;
 }
 
-.section--deep .quote {
-  background: var(--porcelain);
+.path::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  left: 14px;
+  width: 1px;
+  background: var(--gold);
 }
 
-/* from 1024 px the card spans the first two of the three blocks above it: lines of about
-   seventy characters, its right edge on the grid */
+.path__step {
+  position: relative;
+}
+
+.path__dot {
+  position: absolute;
+  top: -2px;
+  left: -44px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--aubergine);
+  color: var(--porcelain);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+  box-shadow: 0 0 0 6px var(--porcelain);
+}
+
+.section--deep .path__dot {
+  box-shadow: 0 0 0 6px var(--porcelain-deep);
+}
+
+.path__title {
+  margin: 0 0 var(--s-3);
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--aubergine);
+}
+
+.path__step p {
+  max-width: 62ch;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.path__step p + p {
+  margin-top: var(--s-3);
+}
+
 @media (min-width: 1024px) {
-  .quote {
-    max-width: calc((100% - 2 * var(--s-5)) / 3 * 2 + var(--s-5));
+  .path {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(2rem, 4vw, 3.5rem);
+    padding: 0;
+  }
+
+  .path::before {
+    top: 14px;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 1px;
+  }
+
+  .path__step {
+    padding-top: 52px;
+  }
+
+  .path__dot {
+    top: 0;
+    left: 0;
   }
 }
 
-.quote__mark,
-.testimonial__mark {
-  position: absolute;
-  top: 2px;
-  left: var(--s-5);
+/* Her words: a hairline above, the large champagne mark, "{Name} says" in capitals, the
+   large line in Lora italic and the rest of her words smaller under it; no box. From 1024 px
+   the button stands on the right, on the line of the last words. */
+
+.voice {
+  position: relative;
+  display: grid;
+  gap: var(--s-5);
+  margin-top: clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
+  padding-top: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+  border-top: 1px solid var(--warm-grey);
+}
+
+.voice__mark {
+  display: block;
+  height: 0.5em;
   font-family: var(--font-heading);
-  font-size: 4.5rem;
+  font-size: var(--mark-size);
   line-height: 1;
   color: var(--champagne);
 }
 
-.quote__text {
+.voice__says {
+  margin: 0 0 var(--s-3);
+  font-weight: 600;
+  color: var(--aubergine);
+}
+
+.voice__text {
   margin: 0;
   font-family: var(--font-heading);
   font-style: italic;
-  font-size: var(--quote-home-size);
-  line-height: 1.55;
 }
 
-.quote__text p {
+.voice__text p {
+  max-width: 60ch;
   margin: 0;
-  max-width: none;
+  font-size: var(--voice-size);
+  line-height: 1.6;
 }
 
-.quote__text p + p {
+.voice__text p + p {
   margin-top: var(--s-3);
 }
 
-.quote__says {
-  font-style: normal;
-  font-weight: 600;
+.voice__text .voice__lead {
+  max-width: 23em;
+  margin-bottom: var(--s-4);
+  font-size: var(--lead-quote-size);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.005em;
 }
 
-/* A case page: the way back, the head of the case on the light background (Case study, the
-   name, the title, the profile link, the portrait), the text in one column of a comfortable
-   measure, the testimonial as a block of its own */
+.voice__more {
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .voice {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--s-6);
+    align-items: end;
+  }
+
+  .voice__mark {
+    align-self: start;
+    height: auto;
+    margin-top: -0.12em;
+  }
+}
+
+/* A case page: the way back, the head in the language of the main page, the text in
+   chapters, the testimonial as the last chapter */
 
 .story__back {
   padding-top: var(--s-4);
@@ -653,78 +859,50 @@ a:hover {
   text-underline-offset: 3px;
 }
 
+/* the head of a case page, in the language of the main page: the label and the title in two
+   tones (up to 56 px), the portrait in its gold ring with the name and the link; on the phone
+   the portrait with the name on top, from 900 px the portrait on the right (240 px) */
 .story__head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "portrait label"
-    "portrait name"
-    "portrait profile"
-    "title title";
-  column-gap: var(--s-5);
-  align-items: center;
-  padding-block: var(--s-5) var(--s-6);
+    "who"
+    "intro";
+  gap: var(--s-5);
+  padding-block: var(--s-4) clamp(2.5rem, 2rem + 3vw, 4.5rem);
 }
 
-.story__label {
-  grid-area: label;
-  align-self: end;
-  margin: 0;
-  color: var(--aubergine);
+.story__head .who {
+  grid-area: who;
 }
 
-.story__name {
-  grid-area: name;
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 1.5rem;
-  font-weight: 500;
-  line-height: 1.25;
+.story__intro {
+  grid-area: intro;
 }
 
 .story__title {
-  grid-area: title;
-  max-width: 26ch;
-  margin: var(--s-5) 0 0;
-  font-size: var(--story-title-size);
-  line-height: var(--leading-h1);
-}
-
-.story__profile {
-  grid-area: profile;
-  align-self: start;
+  max-width: 24ch;
   margin: 0;
+  font-size: var(--story-title-size);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
 }
 
-.story__portrait {
-  grid-area: portrait;
-}
-
-.story__portrait img {
-  width: var(--head-face);
-  height: var(--head-face);
+.story__title .t-from {
+  font-size: var(--story-from-size);
 }
 
 @media (min-width: 900px) {
   .story__head {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto 1fr;
-    grid-template-areas:
-      "label portrait"
-      "name portrait"
-      "title portrait"
-      "profile portrait";
-    column-gap: var(--s-7);
-    align-items: start;
-    padding-block: var(--s-6) var(--s-7);
+    grid-template-areas: "intro who";
+    align-items: center;
+    column-gap: clamp(3rem, 6vw, 6rem);
+    padding-top: var(--s-6);
   }
 
-  .story__name {
-    margin-top: var(--s-1);
-  }
-
-  .story__title {
-    margin: var(--s-4) 0 var(--s-3);
+  .story__who {
+    --medallion: 240px;
   }
 }
 
@@ -732,26 +910,56 @@ a:hover {
   padding-bottom: calc(var(--section-gap) / 2);
 }
 
+/* A chapter: one section of the document (its ## heading and everything up to the next one)
+   under a hairline. From 1000 px the heading stands in its own column at the side and stays
+   at the top of the window while its chapter is read; it never leaves its chapter. */
+
+.chapter {
+  padding-block: clamp(2rem, 1.6rem + 1.8vw, 3.25rem);
+  border-top: 1px solid var(--warm-grey);
+}
+
+.chapter__title {
+  margin: 0 0 var(--s-4);
+  font-size: var(--prose-h2-size);
+  line-height: 1.15;
+}
+
+.chapter__body > :last-child {
+  margin-bottom: 0;
+}
+
+.chapter__body.prose > h3:first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 1000px) {
+  .chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 17rem) minmax(0, var(--measure));
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .chapter__title {
+    position: sticky;
+    top: var(--s-5);
+    margin: 0;
+    font-size: clamp(1.5rem, 1.3rem + 0.5vw, 1.75rem);
+  }
+
+  .chapter__body {
+    grid-column: 2;
+  }
+}
+
 .prose {
   max-width: var(--measure);
-}
-
-.prose h2 {
-  margin: clamp(2.75rem, 2.2rem + 2.2vw, 4rem) 0 var(--s-4);
-  font-size: var(--prose-h2-size);
-}
-
-.prose h2:first-child {
-  margin-top: 0;
 }
 
 .prose h3 {
   margin: var(--s-6) 0 var(--s-3);
   font-size: var(--prose-h3-size);
-}
-
-.prose h2 + h3 {
-  margin-top: var(--s-5);
 }
 
 .prose ul,
@@ -777,33 +985,45 @@ a:hover {
   font-weight: 600;
 }
 
-/* The testimonial: a block of its own with the aubergine line and the champagne mark, the
-   heading of the document, the words in upright Lora (long italics are hard to read) */
+/* the paragraph that closes the story when it stands after a subsection (Rimma's track): more
+   air and a short gold line above it, so it reads as the end of the chapter, not of the
+   subsection */
+.prose .chapter__close {
+  position: relative;
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+}
+
+.prose .chapter__close::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--gold);
+}
+
+/* The testimonial: the last chapter, its heading from the document at the side, the large
+   champagne mark, her words in upright Lora (long italics are hard to read); no box */
+
+.chapter--voice .voice__mark {
+  height: 0.55em;
+  margin-bottom: var(--s-3);
+}
 
 .testimonial {
-  position: relative;
-  max-width: calc(var(--measure) + 3rem);
-  margin-top: var(--s-7);
-  padding: 3.75rem var(--s-5) var(--s-5);
-  border-left: 2px solid var(--aubergine);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: var(--porcelain-deep);
+  margin: 0;
 }
 
-.testimonial__title {
-  margin: 0 0 var(--s-4);
-  font-size: var(--prose-h3-size);
-  font-weight: 600;
-}
-
-.testimonial__text p {
+.testimonial p {
   max-width: none;
   font-family: var(--font-heading);
   font-size: var(--testimonial-size);
   line-height: 1.65;
 }
 
-.testimonial__text p:last-child {
+.testimonial p:last-child {
   margin-bottom: 0;
 }
 

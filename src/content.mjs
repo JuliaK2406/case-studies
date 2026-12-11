@@ -57,3 +57,28 @@ export const ordered = (cases) => [...cases].sort((a, b) => a.order - b.order);
 
 // Fills {name} and {network} in a label of site.yaml.
 export const fill = (template, values) => String(template).replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
+
+// The title of a case in two tones: the | mark splits it into the part before it (where she
+// started, set small in grey italic) and the part after it (where she arrived, in full voice).
+// Without the mark the whole title is the second part. full: the title as one line, the mark
+// gone and the two parts joined by one space (for the tab, the link previews and the cards).
+// The shape of the mark (one, words on both sides) is checked by src/check.mjs.
+export const TITLE_MARK = '|';
+export function titleParts(title) {
+  const parts = String(title ?? '').split(TITLE_MARK).map((part) => part.trim());
+  if (parts.length === 1) return { from: '', to: parts[0], full: parts[0] };
+  return { from: parts[0], to: parts.slice(1).join(' '), full: parts.join(' ') };
+}
+
+// The client's words on the main page: the words between ** and ** at the very start of the
+// quote are the large line; the rest (the end of that paragraph and the paragraphs after it)
+// follows in smaller type. Without the mark there is no large line. The marks are not words:
+// they never reach the page.
+export const LEAD_MARK = '**';
+export function quoteParts(quote) {
+  const text = String(quote ?? '');
+  if (!text.startsWith(LEAD_MARK)) return { lead: '', rest: text };
+  const end = text.indexOf(LEAD_MARK, LEAD_MARK.length);
+  if (end < 0) return { lead: '', rest: text };
+  return { lead: text.slice(LEAD_MARK.length, end).trim(), rest: text.slice(end + LEAD_MARK.length).replace(/^[ \t]+/, '') };
+}

@@ -2,7 +2,7 @@
 order: 5
 slug: dorottya
 name: Dorottya
-title: From self-doubt and feeling small to grounded confidence and stronger presence
+title: "From self-doubt and feeling small | to grounded confidence and stronger presence"
 photo: dorottya.avif
 crop: { left: 65, top: 0, size: 400 }
 profile:
@@ -19,7 +19,7 @@ short:
   result: |-
     The change was real and lasting. Dorottya moved from reacting to her environment to actually influencing it; she noticed that when she stayed calm, the people around her became calmer too. She stopped feeling small in front of authority, navigating high-stakes conversations with a warm but firm steadiness. Presenting shifted from something to “survive” to something she could hold with genuine authority and self-respect.
   quote: |-
-    “I really feel like a different person. I’m not acting - I am a different person! I realized that my challenges were deeply connected to my foundation, and if that foundation is not solid, I cannot grow. Once it became stronger, everything else followed.
+    **“I really feel like a different person.** I’m not acting - I am a different person! I realized that my challenges were deeply connected to my foundation, and if that foundation is not solid, I cannot grow. Once it became stronger, everything else followed.
 
     I feel much calmer with superiors, I stay grounded under pressure, and I’ve even noticed that when I stay calm, I help other people stay calm too. I now have practical tools I can actually use, helping me become a more confident leader.”
 ---

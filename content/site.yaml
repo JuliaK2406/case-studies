@@ -29,7 +29,7 @@ labels:
   challenge: The Challenge
   transformation: The Transformation
   result: The Result
-  says: "{name} says:"
+  says: "{name} says"
   read_full: Read the full case study
   read_full_hidden: "Read the full case study: {name}"
   profile_hidden: "{name} on {network}, opens in a new tab"

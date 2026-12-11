@@ -3,7 +3,7 @@
 // no framework and no script on the pages. No word is written here: every text comes from
 // content/site.yaml or from the case files.
 
-import { fill } from '../content.mjs';
+import { fill, titleParts } from '../content.mjs';
 import { fieldSvgs, COLOURS } from './mosaic.mjs';
 
 export const OG_WIDTH = 1200;
@@ -71,6 +71,38 @@ export function portrait(ctx, entry, place, { alt = '', eager = false, className
   return `<picture class="portrait${className ? ` ${className}` : ''}"><source type="image/webp" srcset="${set('webp')}"><img src="${ctx.root}${first.jpg}" srcset="${set('jpg')}" width="${m.size}" height="${m.size}" alt="${esc(alt)}" ${loading}></picture>`;
 }
 
+// The number of a case: its place in Julia's order, two digits (01, 02, ... 10).
+export const caseNumber = (index) => String(index + 1).padStart(2, '0');
+
+// The label over a case title: the number, a short gold line, "Case study" in capitals.
+// draftKey: the draft mark whose tag stands at the end of the label (Rimma's full page).
+export function caseLabel(ctx, index, draftKey = '') {
+  return `<p class="case__label caps"><span class="case__num">${caseNumber(index)}</span><span class="case__rule" aria-hidden="true"></span>${esc(ctx.site.labels.case_label)}${draftKey ? draftTag(ctx, draftKey) : ''}</p>`;
+}
+
+// In a title a word joined by hyphens stays on one line ("six-figure", "self-doubt"): a large
+// line that ends in "six-" reads badly. The words do not change; only a span around them.
+export const keepWords = (text) => esc(text).replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, (word) => `<span class="nowrap">${word}</span>`);
+
+// A case title in two tones (src/content.mjs, titleParts): the part before the | mark in its
+// own line, quiet; the part after it in full voice. An ordinary space stands between the two
+// lines, so a screen reader reads one title. Without the mark: the whole title in full voice.
+export function titleHtml(title) {
+  const { from, to } = titleParts(title);
+  return from ? `<span class="t-from">${keepWords(from)}</span> <span class="t-to">${keepWords(to)}</span>` : keepWords(to);
+}
+
+// The portrait in a thin gold ring with the name in Lora and the profile link: beside each
+// other on the phone, the name and the link under the portrait from 900 px.
+export function who(ctx, entry, place, { eager = false, className = '' } = {}) {
+  const alt = fill(ctx.site.labels.portrait_alt, { name: entry.name });
+  return `<div class="who${className ? ` ${className}` : ''}">
+        ${portrait(ctx, entry, place, { alt, eager, className: 'medallion' })}
+        <p class="who__name">${esc(entry.name)}</p>
+        ${profileLink(ctx, entry)}
+      </div>`;
+}
+
 // The head of a page. canonical: the address of the page under site_url ('' for the main page,
 // 'rimma/' for a case); index: false for pages that never go to search engines (404).
 export function head(ctx, { title, description, canonical = null, ogImage = null, ogAlt = '', ogType = 'website', index = true }) {
@@ -111,7 +143,7 @@ export function skipLink(ctx) {
 }
 
 // The top bar: Julia's name on the left (a link to her main site), the call button on the
-// right from 900 px. Not sticky.
+// right at every width (the main page has no other call until its end). Not sticky.
 export function topbar(ctx) {
   return `<header class="topbar">
   <div class="container topbar__inner">

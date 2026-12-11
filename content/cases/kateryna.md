@@ -2,7 +2,7 @@
 order: 2
 slug: kateryna
 name: Kateryna
-title: From chaos and uncertainty to a new career chapter, inner stability, and a reclaimed sense of self
+title: "From chaos and uncertainty | to a new career chapter, inner stability, and a reclaimed sense of self"
 photo: kateryna.avif
 crop: { left: 77, top: 35, size: 390 }
 profile:
@@ -17,7 +17,7 @@ short:
   result: |-
     In just two months, the internal shift manifested in tangible external changes: a new job offer, a clarified professional role, the initiation of her divorce process, and a return to her creative self through music and art.
   quote: |-
-    “In just a few weeks, I secured a new job, clarified my role in a startup, initiated my divorce, and defined my path in relationships. I reclaimed my morning rituals, bought a piano for lessons with my son, and finally reached for my paints again. I gained clarity on where I was settling for less and where I could finally start choosing for myself.”
+    **“In just a few weeks, I secured a new job, clarified my role in a startup, initiated my divorce, and defined my path in relationships.** I reclaimed my morning rituals, bought a piano for lessons with my son, and finally reached for my paints again. I gained clarity on where I was settling for less and where I could finally start choosing for myself.”
 ---
 
 ## Client profile

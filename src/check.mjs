@@ -14,7 +14,7 @@ import path from 'node:path';
 import { readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { loadContent, CONTENT_DIR } from './content.mjs';
+import { loadContent, CONTENT_DIR, titleParts, TITLE_MARK, LEAD_MARK } from './content.mjs';
 import { outline, firstSentences } from './markdown.mjs';
 
 export const CASE_DRAFT_PARTS = ['short', 'quote', 'full'];
@@ -83,6 +83,31 @@ export async function photoSizes(photosDir) {
   return sizes;
 }
 
+// The | mark of a title (src/content.mjs, titleParts): at most one, with words on both sides.
+export function titleMarkProblem(title) {
+  const marks = String(title).split(TITLE_MARK).length - 1;
+  if (marks === 0) return null;
+  if (marks > 1) return `has ${marks} | marks: one | splits the title in two (before "to"), no more`;
+  const parts = titleParts(title);
+  if (!parts.from || !parts.to) return 'needs words on both sides of the | mark, for example "From chaos | to a new chapter"';
+  return null;
+}
+
+// The ** marks of the large line of a quote (src/content.mjs, quoteParts): one pair, the first
+// at the very start of the quote, the large line not empty and inside the first paragraph.
+export function leadMarkProblem(quote) {
+  const text = String(quote);
+  const marks = [...text.matchAll(/\*\*/g)].map((m) => m.index);
+  if (!marks.length) return null;
+  if (marks[0] !== 0) return `the ${LEAD_MARK} mark of the large line may stand only at the very start of the quote`;
+  if (marks.length !== 2) return `marks one large line with one pair of ${LEAD_MARK}, found ${marks.length} ${LEAD_MARK} marks`;
+  const lead = text.slice(LEAD_MARK.length, marks[1]);
+  if (!lead.trim()) return `the large line between ${LEAD_MARK} and ${LEAD_MARK} is empty`;
+  if (/\n[ \t]*\n/.test(lead)) return `the large line must end inside the first paragraph (the closing ${LEAD_MARK} before the first empty line)`;
+  if (/^\*|\*$/.test(lead.trim())) return 'mark the large line with two asterisks on each side, no more';
+  return null;
+}
+
 // The description of a case page: its own description field, or the first sentences of
 // The Challenge that fit in 160 characters.
 export const caseDescription = (entry) => (isFilled(entry.description) ? entry.description.trim() : firstSentences(entry.short?.challenge, DESCRIPTION_MAX));
@@ -133,7 +158,8 @@ export function checkContent({ site, cases }, { photos } = {}) {
     if (isFilled(entry.slug) && path.basename(F, '.md') !== entry.slug) fail(`${F} slug`, `must be the file name without .md (${path.basename(F, '.md')})`);
     if (!isFilled(entry.name)) fail(`${F} name`, 'must be a non-empty text');
     if (!isFilled(entry.title)) fail(`${F} title`, 'must be a non-empty text');
-    else if (entry.title.length > TITLE_MAX) fail(`${F} title`, `is ${entry.title.length} characters, the layout holds up to ${TITLE_MAX}`);
+    else if (titleMarkProblem(entry.title)) fail(`${F} title`, titleMarkProblem(entry.title));
+    else if (titleParts(entry.title).full.length > TITLE_MAX) fail(`${F} title`, `is ${titleParts(entry.title).full.length} characters, the layout holds up to ${TITLE_MAX}`);
     if (!isFilled(entry.photo) || /[/\\]/.test(entry.photo)) fail(`${F} photo`, 'must be a file name in content/photos');
     else if (photos && !photos.has(entry.photo)) fail(`${F} photo`, `${entry.photo} is not in content/photos`);
     const crop = entry.crop;
@@ -153,6 +179,7 @@ export function checkContent({ site, cases }, { photos } = {}) {
       }
     }
     for (const part of SHORT_PARTS) if (!isFilled(entry.short?.[part])) fail(`${F} short.${part}`, 'must be a non-empty text');
+    if (isFilled(entry.short?.quote) && leadMarkProblem(entry.short.quote)) fail(`${F} short.quote`, leadMarkProblem(entry.short.quote));
     if (entry.description !== undefined && !isFilled(entry.description)) fail(`${F} description`, 'must be a non-empty text or left out');
     if (isFilled(entry.short?.challenge) && !caseDescription(entry)) fail(`${F} short.challenge`, `its first sentence is longer than ${DESCRIPTION_MAX} characters: add a description field for the page`);
     if (isFilled(entry.description) && entry.description.length > DESCRIPTION_MAX) fail(`${F} description`, `must be up to ${DESCRIPTION_MAX} characters`);

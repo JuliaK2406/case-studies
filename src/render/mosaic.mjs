@@ -2,8 +2,8 @@
 // the same picture. The tile language of the program page (own-your-mosaic): columns of rounded
 // tiles of varying height, small gaps, 6 px corners, tone in tone on a dark band, densest at
 // the window edge and fading toward the text and toward the bottom, plus a rare champagne tile.
-// Two places: the right edge of the aubergine first screen of the main page, and both edges of
-// the closing band (navy on the main page, aubergine on the case pages). No tile is ever cut by
+// Two places: the right edge of the aubergine first screen of the main page (from 600 px), and
+// both edges of the closing band (navy on the main page, aubergine on the case pages). No tile is ever cut by
 // an edge: every tile lies whole inside its viewBox and the svgs are drawn at their own size.
 
 export const COLOURS = { onAubergine: '#F3E9EF', porcelain: '#FAF8F5', champagne: '#EFDCAC' };
@@ -29,8 +29,9 @@ const edgeFade = (distance, size) => smooth(clamp01(distance / size));
 // The variants of a field, one per class of window width, each at its own pixel size. The
 // width is the zone at the window edge the tiles may use; it never reaches the text.
 export const FIELDS = {
+  // the first screen has no tiles under 600 px: a column in the narrow gutter read as cut off
+  // (PROMPT 02, 4.1), and beside the title there is no room that stays free at every width
   hero: {
-    phone: { width: 22, height: 150, tile: 14, gap: 4, minH: 10, maxH: 26 },    // under 600 px: the gutter only
     tablet: { width: 120, height: 170, tile: 22, gap: 5, minH: 14, maxH: 40 },  // 600 to 1023 px
     desk: { width: 200, height: 200, tile: 28, gap: 6, minH: 18, maxH: 52 },    // 1024 to 1279 px
     wide: { width: 300, height: 230, tile: 34, gap: 6, minH: 22, maxH: 64 },    // 1280 px and up
@@ -43,6 +44,9 @@ export const FIELDS = {
   },
 };
 const SEEDS = { hero: 61, closing: 71 };
+// The seed of a variant follows this fixed list, so a variant keeps its drawing when another
+// one is dropped (the first screen has no phone variant since PROMPT 02).
+const VARIANTS = ['phone', 'tablet', 'desk', 'wide'];
 
 // A tile on a dark band: the light colour of the band at 0.04 to 0.10, and now and then a
 // champagne tile at 0.14 to 0.24 (champagne is the rare accent of the brand).
@@ -65,7 +69,7 @@ function draw(tiles) {
 // columns of whole tiles, densest at x = 0, fading toward the page and toward the bottom.
 export function field(kind, name, light = COLOURS.onAubergine) {
   const v = FIELDS[kind][name];
-  const rnd = seeded(SEEDS[kind] + Object.keys(FIELDS[kind]).indexOf(name));
+  const rnd = seeded(SEEDS[kind] + VARIANTS.indexOf(name));
   const tiles = [];
   const oneColumn = v.width < 2 * v.tile + v.gap;
   for (let x = oneColumn ? Math.floor((v.width - v.tile) / 2) : 4; x + v.tile <= v.width - 2; x += v.tile + v.gap) {

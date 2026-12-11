@@ -8,7 +8,11 @@
 //
 // Long versions: the whole case page against the whole document. Short versions of Kateryna,
 // Anna and Dorottya: the three blocks and the quote against the print of the Gamma page.
-// Short versions of Rimma and Angela: against section 6 of PROMPT 01, character for character.
+// Short versions of Rimma and Angela: against section 6 of PROMPT 01, character for character,
+// except the colon of "{name} says:", which PROMPT 02 (4.5) takes away now that the label
+// stands on a line of its own (the word list shows that difference with its reason). The
+// marks of PROMPT 02 in the case files (| in a title, ** before the large line of a quote)
+// never reach the page, so they never reach this check.
 //
 // Needs pdftotext (poppler). The PDFs are not in the repository, so this is not part of
 // npm test. Run: npm run verify -- "<folder with the PDFs and PROMPT 01>"
@@ -41,7 +45,13 @@ export const AGREED = [
   { name: 'dorottya', version: 'short', srcText: 'from the industry regarding her new, more authoritative status.', reason: '5.5: the tail glued on from Anna\'s case removed' },
   { name: 'rimma', version: 'long', srcPattern: /^\([\u0400-\u04FF\s]+\)$/, reason: '5.5: the service note in Russian after "Rimma says" removed' },
   { name: 'rimma', version: 'long', srcWord: 'me"', siteWord: 'me."', reason: '5.5: full stop inside the quotes of the last quote, as in the other seven' },
+  // every short version: the label of the client's words lost its colon in PROMPT 02
+  { name: '*', version: 'short*', srcWord: 'says:', siteWord: 'says', reason: 'PROMPT 02 4.5: the label "{name} says" stands on a line of its own, without the colon' },
 ];
+
+// The label of the client's words as PROMPT 02 writes it, applied to a text of section 6
+// before the character comparison.
+export const labelWithoutColon = (text, name) => text.replace(`${name} says:`, `${name} says`);
 
 // ---- text of the sources ----------------------------------------------------------------
 
@@ -98,12 +108,14 @@ const decode = (s) => s.replace(/&ldquo;/g, '\u201C').replace(/&rdquo;/g, '\u201
 // The text of a piece of the page as tokens; heading words carry a flag. Text runs inside one
 // block (a paragraph, a heading, a list item) are joined across inline tags first, so a comma
 // after an italic word stays on that word. Ordered lists get their numbers back ("1."),
-// unordered ones a "-", as the documents write them.
+// unordered ones a "-", as the documents write them; the path of the three steps (class
+// "path") is a list for the layout only and gets no marks.
 const BLOCKS = new Set(['p', 'li', 'h1', 'h2', 'h3', 'h4', 'div', 'section', 'article', 'blockquote', 'figure', 'ul', 'ol', 'br', 'header', 'footer', 'main']);
 export function pageTokens(html) {
   const cleaned = html
     .replace(/<span class="tag[^"]*">[^<]*<\/span>/g, '')
-    .replace(/<span class="(?:quote|testimonial)__mark"[^>]*>[^<]*<\/span>/g, '')
+    .replace(/<span class="(?:quote|testimonial|voice)__mark"[^>]*>[^<]*<\/span>/g, '')
+    .replace(/<span class="path__dot"[^>]*>[^<]*<\/span>/g, '')
     .replace(/<svg[\s\S]*?<\/svg>/g, '')
     .replace(/<span class="sr-only">[^<]*<\/span>/g, '');
   const tokens = [];
@@ -114,11 +126,11 @@ export function pageTokens(html) {
     for (const word of words(decode(run))) tokens.push({ w: word, h: heading });
     run = '';
   };
-  const re = /<(\/?)([a-z0-9]+)[^>]*>|([^<]+)/g;
+  const re = /<(\/?)([a-z0-9]+)([^>]*)>|([^<]+)/g;
   let m;
   while ((m = re.exec(cleaned))) {
-    if (m[3] !== undefined) {
-      run += m[3];
+    if (m[4] !== undefined) {
+      run += m[4];
       continue;
     }
     const [closing, tag] = [m[1] === '/', m[2]];
@@ -126,13 +138,13 @@ export function pageTokens(html) {
     flush();
     if (/^h[1-6]$/.test(tag)) heading = !closing;
     if (tag === 'ol' || tag === 'ul') {
-      if (!closing) lists.push({ tag, n: 0 });
+      if (!closing) lists.push({ tag, n: 0, marks: !/class="path"/.test(m[3]) });
       else lists.pop();
     }
     if (tag === 'li' && !closing) {
       const list = lists[lists.length - 1];
       list.n += 1;
-      tokens.push({ w: list.tag === 'ol' ? `${list.n}.` : '-', h: false });
+      if (list.marks) tokens.push({ w: list.tag === 'ol' ? `${list.n}.` : '-', h: false });
     }
   }
   flush();
@@ -140,12 +152,15 @@ export function pageTokens(html) {
 }
 
 // The plain text of a piece of the page, every character as it stands, spaces collapsed.
+// Inline tags (span, em, strong, a) join their text without a space; block tags stand for one.
 export function strictText(html) {
   return decode(html
     .replace(/<span class="tag[^"]*">[^<]*<\/span>/g, '')
-    .replace(/<span class="(?:quote|testimonial)__mark"[^>]*>[^<]*<\/span>/g, '')
+    .replace(/<span class="(?:quote|testimonial|voice)__mark"[^>]*>[^<]*<\/span>/g, '')
+    .replace(/<span class="path__dot"[^>]*>[^<]*<\/span>/g, '')
     .replace(/<svg[\s\S]*?<\/svg>/g, '')
     .replace(/<span class="sr-only">[^<]*<\/span>/g, '')
+    .replace(/<\/?(?:span|em|strong|a)\b[^>]*>/g, '')
     .replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
@@ -197,7 +212,8 @@ function explain(hunk, { name, version, isTitle }, wordByWord = true) {
   const src = hunk.src;
   const site = hunk.site.map((t) => t.w);
   const srcText = src.join(' ');
-  for (const edit of AGREED.filter((e) => e.name === name && e.version === version)) {
+  const applies = (e) => (e.name === name || e.name === '*') && (e.version === version || (e.version === 'short*' && version.startsWith('short')));
+  for (const edit of AGREED.filter(applies)) {
     if (edit.srcText && normalize(edit.srcText) === srcText && site.length === 0) return edit.reason;
     if (edit.srcPattern && edit.srcPattern.test(srcText) && site.length === 0) return edit.reason;
     if (edit.srcWord && srcText === edit.srcWord && site.join(' ') === edit.siteWord) return edit.reason;
@@ -292,7 +308,7 @@ export async function verify(folder) {
       // long version: the page head (title), the story, the testimonial
       const page = await readFile(path.join(dir, entry.slug, 'index.html'), 'utf8');
       const titleTokens = pageTokens(between(page, '<h1 class="story__title"', '</h1>'));
-      const bodyTokens = pageTokens(between(page, '<div class="prose">', '<div class="closing'));
+      const bodyTokens = pageTokens(between(page, '<div class="container story__body">', '<div class="closing'));
       const longSource = joinLines(pdfText(path.join(folder, source.pdf)).split('\n'));
       const long = compare({ name: entry.slug, version: 'long', srcText: longSource, siteTokens: [...titleTokens, ...bodyTokens], titleRange: [0, titleTokens.length] });
       // the head line of the document ("Case Study: Kateryna G.") stands in the page head
@@ -300,15 +316,16 @@ export async function verify(folder) {
       results.push(long);
       // short version: three blocks and the quote
       const article = between(home, `id="${entry.slug}"`, '</article>');
-      const shortTokens = pageTokens(article.slice(article.indexOf('<div class="steps">'), article.indexOf('<a class="btn btn--secondary"')));
+      const shortPart = article.slice(article.indexOf('<ol class="path"'), article.indexOf('<p class="voice__more">'));
+      const shortTokens = pageTokens(shortPart);
       if (source.short === 'gamma') {
         results.push(compare({ name: entry.slug, version: 'short', srcText: gamma[entry.name] || '', siteTokens: shortTokens }));
       } else if (prompt) {
         const text = promptShort(prompt, entry.name);
         const result = compare({ name: entry.slug, version: 'short (section 6)', srcText: text, siteTokens: shortTokens });
         // section 6 is carried over character for character: the plain text must be identical
-        const strict = strictText(article.slice(article.indexOf('<div class="steps">'), article.indexOf('<a class="btn btn--secondary"')));
-        const wanted = text.replace(/\s+/g, ' ').trim();
+        const strict = strictText(shortPart);
+        const wanted = labelWithoutColon(text.replace(/\s+/g, ' ').trim(), entry.name);
         if (strict !== wanted) {
           let k = 0;
           while (k < strict.length && strict[k] === wanted[k]) k += 1;

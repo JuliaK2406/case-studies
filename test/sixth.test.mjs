@@ -22,6 +22,8 @@ test('a sixth case file appears on the main page, gets its own page and a card i
     const articles = [...home.matchAll(/<article class="case[^"]*" id="([a-z0-9-]+)"/g)].map((m) => m[1]);
     assert.deepEqual(articles, ['rimma', 'kateryna', 'anna', 'angela', 'dorottya', 'test-sixth']);
     assert.equal((home.match(/<a class="face"/g) || []).length, 6, 'six faces in the row');
+    assert.deepEqual([...home.matchAll(/<span class="case__num">(\d+)<\/span>/g)].map((m) => m[1]), ['01', '02', '03', '04', '05', '06'], 'numbered 01 to 06');
+    assert.ok(built.pages['test-sixth/index.html'].includes('<span class="case__num">06</span>'), 'its page carries 06');
     assert.ok(built.pages['test-sixth/index.html'].includes('A temporary sixth case, only for this test'));
     const more = [...built.pages['rimma/index.html'].matchAll(/<a class="more-card" href="\.\.\/([a-z0-9-]+)\/">/g)].map((m) => m[1]);
     assert.deepEqual(more, ['kateryna', 'anna', 'angela', 'dorottya', 'test-sixth']);

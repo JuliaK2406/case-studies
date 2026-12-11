@@ -4,7 +4,10 @@ order: 1
 # The address of the case page: juliak2406.github.io/case-studies/rimma/
 slug: rimma
 name: Rimma
-title: From scattered opportunities to strategic growth, a stronger CEO role, and a solid six-figure contract
+# The | mark splits the title in two: the part before it (where she started) is set
+# small in grey italic, the part after it in full voice. Without | the whole title is
+# in full voice. On the page, in the tab and in link previews the mark never shows.
+title: "From scattered opportunities | to strategic growth, a stronger CEO role, and a solid six-figure contract"
 # The portrait in content/photos and the square cut from it, in pixels of the original:
 # left and top edge of the square and its side. The face sits in the middle of the circle.
 photo: rimma.png
@@ -14,7 +17,7 @@ profile:
   url: https://www.linkedin.com/in/dr-rimma-dzhusupova/
 # Parts that wait for Julia's yes (a small "draft" tag in the preview):
 # short = the three blocks on the main page, quote = the client's words on both pages,
-# full = the whole case page (one tag at its heading).
+# full = the whole case page (one tag beside "Case study" at its head).
 draft: [short, quote, full]
 short:
   challenge: |-
@@ -23,8 +26,10 @@ short:
     We worked on two levels: Rimma’s personal foundation (energy, habits, resilience) and a more deliberate strategy and pipeline for ExplorAI. We mapped her business lines, prioritized two to build stability and credibility, and identified one core revenue engine to focus on first. We organized her network, refined her offer, and prepared for key partnership discussions. The central shift was from juggling many disconnected activities to making deliberate choices about where to invest her attention.
   result: |-
     By the end of the three-month track, Rimma had secured a signed 12-month contract with a major international partner, worth a solid six figures, with several other offers in motion. She now has a clear map of priorities, a one-year development plan, and a five-year vision for ExplorAI. She also noted a shift in how she felt day to day: less overwhelm, more control over her time, and a steadier confidence in her role as CEO.
+  # The words between ** and ** at the very start of the quote are set as the large line;
+  # the rest follows in smaller type. Without the ** marks the whole quote is small.
   quote: |-
-    “Every month felt like six months.” “The scale that once felt enormous has become normal for me.” “I know where I’m going.” “I feel supported. I’m on this path, and I’m not alone.”
+    **“Every month felt like six months.”** “The scale that once felt enormous has become normal for me.” “I know where I’m going.” “I feel supported. I’m on this path, and I’m not alone.”
 ---
 
 ## Client profile

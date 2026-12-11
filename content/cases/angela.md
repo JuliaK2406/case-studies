@@ -2,7 +2,7 @@
 order: 4
 slug: angela
 name: Angela
-title: "From credible to senior: executive presence shift"
+title: "From credible | to senior: executive presence shift"
 photo: angela.png
 crop: { left: 52, top: 48, size: 856 }
 profile:
@@ -17,7 +17,7 @@ short:
   result: |-
     Angela noticed a clear shift in how she contributed in senior meetings and presentations. By her own rating, her executive presence moved from 5 to 7.5, and senior leadership told her she came across as even more confident, credible, and senior in her role. The change was not only external: she felt genuinely more confident on the inside, not “performing” confidence. In the months that followed, she stepped into a broader leadership role.
   quote: |-
-    “Working with Julia helped me become more intentional in how I show up, without changing who I am as a leader.
+    **“Working with Julia helped me become more intentional in how I show up, without changing who I am as a leader.**
 
     The small adjustments we worked on had a much bigger impact than I expected - not only in how I came across, but also in how grounded and confident I felt internally. I’d absolutely recommend her to anyone looking to strengthen their executive presence in an authentic way.”
 ---
