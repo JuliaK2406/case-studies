@@ -27,14 +27,17 @@ test('the legal line is cut into its parts at the separator; without one it stay
   assert.equal(legalHtml('Mastermind Global B.V.'), '<p>Mastermind Global B.V.</p>');
 });
 
-test('the footer carries the parts in order for screen readers and the line with its dots hidden from them', () => {
-  for (const name of ['index.html', 'rimma/index.html', '404.html']) {
-    const html = built.pages[name];
-    const parts = [...html.matchAll(/<span class="legal__part">([^<]*)<\/span>/g)].map((m) => decode(m[1]));
-    assert.deepEqual(parts, ['Mastermind Global B.V.', 'KVK 88166473', 'Amsterdam'], name);
-    assert.ok(!parts.some((part) => part.includes(DOT)), `${name}: no dot in a part`);
-    assert.ok(decode(html).includes(`<p class="legal__line" aria-hidden="true">${LEGAL}</p>`), `${name}: the line as in site.yaml, hidden from screen readers`);
-    assert.ok(html.includes('<span class="legal__ghost" aria-hidden="true"></span>'), name);
+test('the footer line stands once: its parts in order, a real separator before every part but the first, hidden from screen readers', () => {
+  const dot = '<span class="legal__dot" aria-hidden="true"> ' + DOT + ' </span>';
+  const wanted = `<p class="legal"><span class="legal__row"><span class="legal__part">Mastermind Global B.V.</span><span class="legal__part">${dot}KVK 88166473</span><span class="legal__part">${dot}Amsterdam</span></span></p>`;
+  for (const name of ['index.html', 'rimma/index.html', '404.html']) assert.ok(built.pages[name].includes(wanted), name);
+});
+
+test('the text of the footer line appears exactly once on every page, the same text as before the third round', () => {
+  for (const [name, html] of Object.entries(built.pages)) {
+    const text = decode(html.replace(/<[^>]+>/g, ''));
+    assert.equal(text.split(LEGAL).length - 1, 1, `${name}: the whole line once`);
+    assert.equal(text.split('Mastermind Global B.V.').length - 1, 1, `${name}: the company once`);
   }
 });
 
@@ -48,11 +51,20 @@ test('a legal line without a separator stands whole in one paragraph', async () 
   }
 });
 
-test('the styles switch the footer by the flex line breaking, not by a width', async () => {
-  const css = await readFile(path.join(ROOT, 'src', 'styles', 'site.css'), 'utf8');
-  const block = css.slice(css.indexOf('.legal {'), css.indexOf('.footer .legal__line'));
-  assert.ok(block.includes('flex-wrap: wrap') && block.includes('container-type: inline-size') && block.includes('100cqw'));
-  assert.ok(!/@media|@container/.test(css.slice(css.indexOf('/* The legal line'), css.indexOf('.footer a'))), 'no media or container query around the legal line');
+// No feature in the styles without which a layout breaks in a browser that does not know it
+// (Safari 15 and the like): container units and queries, the lh unit, :has(), overflow: clip.
+// text-wrap: balance and pretty may stay: without them text simply wraps as usual.
+test('site.css uses no container units or queries, no lh, no :has() and no overflow: clip', async () => {
+  const css = (await readFile(path.join(ROOT, 'src', 'styles', 'site.css'), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const found = [
+    [/[\d.](?:cqw|cqh|cqi|cqb|cqmin|cqmax)\b/, 'a container unit'],
+    [/[\d.]r?lh\b/, 'the lh unit'],
+    [/container-type|container-name|\bcontainer\s*:/, 'a size container'],
+    [/@container/, 'a container query'],
+    [/:has\(/, ':has()'],
+    [/overflow(?:-x|-y|-inline|-block)?\s*:\s*clip/, 'overflow: clip'],
+  ].filter(([pattern]) => pattern.test(css)).map(([, what]) => what);
+  assert.deepEqual(found, []);
 });
 
 test('the cards of More case studies keep a hyphenated word of a title on one line; the tab and the link preview stay plain', () => {

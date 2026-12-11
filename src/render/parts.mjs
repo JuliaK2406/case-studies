@@ -167,23 +167,19 @@ export function closing(ctx, tone) {
 }
 
 // The legal line of the footer, cut into its parts at its separators (a middle dot between two
-// spaces) by the build; content/site.yaml keeps it as one line. The page carries it twice: the
-// parts, read by screen readers in order, and the line with its dots, hidden from them.
-// site.css shows the line when it fits and the parts one under another, without dots, when it
-// does not: the flex line breaking decides, no width is written anywhere, so a longer company
-// name still switches at the right place. Without a separator the line stands as one
-// paragraph, as before.
+// spaces) by the build; content/site.yaml keeps it as one line. It stands on the page once, as
+// before: every part but the first begins with its separator, a real character hidden from
+// screen readers. site.css lets the row wrap only between the parts and hides the separator of
+// the first part of each line, so no line starts or ends with a dot. Without a separator the
+// line stands whole as one paragraph.
 export const LEGAL_SEPARATOR = ` ${String.fromCharCode(0xb7)} `;
 export const legalParts = (text) => String(text ?? '').split(LEGAL_SEPARATOR).map((part) => part.trim()).filter(Boolean);
 
 export function legalHtml(text) {
   const parts = legalParts(text);
   if (parts.length < 2) return `<p>${esc(text)}</p>`;
-  return `<div class="legal">
-      <p class="legal__parts">${parts.map((part) => `<span class="legal__part">${esc(part)}</span>`).join(' ')}</p>
-      <span class="legal__ghost" aria-hidden="true"></span>
-      <p class="legal__line" aria-hidden="true">${esc(text)}</p>
-    </div>`;
+  const dot = `<span class="legal__dot" aria-hidden="true">${esc(LEGAL_SEPARATOR)}</span>`;
+  return `<p class="legal"><span class="legal__row">${parts.map((part, i) => `<span class="legal__part">${i ? dot : ''}${esc(part)}</span>`).join('')}</span></p>`;
 }
 
 export function footer(ctx) {

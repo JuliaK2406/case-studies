@@ -68,9 +68,11 @@ test('the main page shows the cases in Julia\'s order, in the row of faces and i
 
 test('every page carries the labels of PROMPT 01 (section 7) and nothing else of its own', () => {
   const home = built.pages['index.html'];
-  for (const text of ['Client Case Studies', 'Mosaic of Life Mentorship', 'Case study', 'The Challenge', 'The Transformation', 'The Result', 'Read the full case study', 'Rimma says', 'Kateryna says', 'Skip to content', 'Book a call', 'juliakrylova.com', 'Mastermind Global B.V. \u00B7 KVK 88166473 \u00B7 Amsterdam']) {
+  for (const text of ['Client Case Studies', 'Mosaic of Life Mentorship', 'Case study', 'The Challenge', 'The Transformation', 'The Result', 'Read the full case study', 'Rimma says', 'Kateryna says', 'Skip to content', 'Book a call', 'juliakrylova.com']) {
     assert.ok(decode(home).includes(text), text);
   }
+  // the legal line of the footer: its parts are spans, the text of the page reads it whole
+  assert.ok(decode(home.replace(/<[^>]+>/g, '')).includes('Mastermind Global B.V. \u00B7 KVK 88166473 \u00B7 Amsterdam'), 'the legal line');
   assert.ok(!home.includes('says:'), 'the label "{name} says" has no colon since PROMPT 02 (it stands on a line of its own)');
   for (const name of casePages()) {
     const html = decode(built.pages[name]);

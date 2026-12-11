@@ -1186,43 +1186,37 @@ a:hover {
   max-width: none;
 }
 
-/* The legal line: on one line with its dots when it fits, its parts one under another without
-   dots when it does not. No width decides it, the flex line breaking does. The line with its
-   dots (.legal__line, never wrapped) comes after an empty ghost, so it drops to a second flex
-   line exactly when it does not fit. Then the parts (.legal__parts) have the first line to
-   themselves and its whole width, and the line hangs below it, clipped: its margin of -1lh
-   keeps it out of the height. While the line fits, it takes all the free space (flex-grow), the
-   parts get less than a pixel, and their text size falls to 0 through the container units. A
-   screen reader reads the parts in order; the line with its dots is hidden from it. */
+/* The legal line: its parts stand in a row that wraps only between them, each part unbroken.
+   Every part but the first begins with its separator, centred in a band as wide as the old
+   " \00B7 " (0.85em); the first part begins with an empty band. The row is shifted left by one
+   band and the shifted strip is clipped, so the separator of the first part of each line is
+   never seen: no line starts or ends with a dot, whatever the width and the text. Only flex
+   with wrapping, nowrap, a negative margin and overflow: hidden, which every browser knows. */
 .legal {
-  display: flex;
+  --dot-band: 0.85em;
   flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: flex-start;
   min-width: 0;
-  overflow: clip;
+  overflow: hidden;
 }
 
-.legal__parts {
-  flex: 1 1 0;
-  min-width: 0;
-  container-type: inline-size;
+.legal__row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: calc(var(--dot-band) * -1);
 }
 
 .legal__part {
-  display: block;
-  font-size: clamp(0px, (100cqw - 1px) * 9999, 1em);
-}
-
-.legal__ghost {
-  flex: 0 0 0;
-  height: 1lh;
-}
-
-.footer .legal__line {
-  flex: 1000000 0 auto;
-  margin-bottom: -1lh;
   white-space: nowrap;
+}
+
+.legal__part:first-child {
+  padding-left: var(--dot-band);
+}
+
+.legal__dot {
+  display: inline-block;
+  width: var(--dot-band);
+  text-align: center;
 }
 
 .footer a {

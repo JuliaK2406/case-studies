@@ -201,7 +201,8 @@ function closingTiles(page) {
 }
 
 // The footer line as the eye sees it: the visible lines of its text, character by character
-// (what the clip of .legal hides is not seen), its parts and the line as it stands in site.yaml.
+// (the separator that the clip of .legal hides is not seen), its parts without their
+// separators, and the height of the footer.
 function footerLines(page) {
   return page.evaluate(() => {
     const legal = document.querySelector('.footer .legal') || document.querySelector('.footer p');
@@ -220,9 +221,8 @@ function footerLines(page) {
         lines.set(key, (lines.get(key) || '') + node.data[i]);
       }
     }
-    const line = document.querySelector('.footer .legal__line');
-    const parts = [...document.querySelectorAll('.footer .legal__part')].map((part) => part.textContent);
-    return { lines: [...lines.values()].map((text) => text.trim()), parts, whole: (line || legal).textContent.trim() };
+    const parts = [...document.querySelectorAll('.footer .legal__part')].map((part) => [...part.childNodes].filter((node) => !(node.nodeType === 1 && node.classList.contains('legal__dot'))).map((node) => node.textContent).join('').trim());
+    return { lines: [...lines.values()].map((text) => text.trim()), parts, height: Math.round(document.querySelector('.footer').getBoundingClientRect().height) };
   });
 }
 
@@ -407,8 +407,8 @@ export async function run({ out, live = '', shots = true, set = 'pages' }) {
       await context.close();
     }
 
-    // the footer line (PROMPT 03, 2): whole on one line with its dots when it fits, else its
-    // parts one under another; never a dot at the start or the end of a line
+    // the footer line (PROMPT 03, 2, and its addendum): the parts in order, wrapped only
+    // between them; never a dot at the start or the end of a line; 93 px high at 1440 as before
     for (const width of FOOTER_WIDTHS) {
       const context = await browser.newContext(viewport(width));
       for (const name of ['', slugs[0]]) {
@@ -417,9 +417,11 @@ export async function run({ out, live = '', shots = true, set = 'pages' }) {
         const f = await footerLines(page);
         const dot = String.fromCharCode(0xb7);
         const noDotAtEdges = f.lines.every((text) => !text.startsWith(dot) && !text.endsWith(dot));
-        const whole = f.lines.length === 1 ? f.lines[0] === f.whole : JSON.stringify(f.lines) === JSON.stringify(f.parts);
+        const pieces = f.lines.flatMap((text) => text.split(dot).map((piece) => piece.trim()));
+        const whole = JSON.stringify(pieces) === JSON.stringify(f.parts);
         const scroll = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-        check(noDotAtEdges && whole && !scroll, `${width} ${name || 'index'} footer: ${f.lines.length === 1 ? 'one line with its dots' : 'the parts one under another'}, no dot at a line edge, no part broken, no scroll (${f.lines.join(' / ')})`);
+        const height = width === 1440 ? f.height === 93 : true;
+        check(noDotAtEdges && whole && !scroll && height, `${width} ${name || 'index'} footer: ${f.lines.length} line(s), no dot at a line edge, no part broken, no scroll${width === 1440 ? `, ${f.height} px high` : ''} (${f.lines.join(' / ')})`);
         await page.close();
       }
       await context.close();
@@ -519,13 +521,13 @@ export async function run({ out, live = '', shots = true, set = 'pages' }) {
     }
 
     if (shots && set === 'details') {
-      // PROMPT 03 (section 6): the closing band of the main page at 390, 768, 1024, 1280 and
-      // 1440 and of a case page at 390 and 1024; the footer at 320, 390 and 1440; the cards of
-      // More case studies at 1440
+      // PROMPT 03 (section 6 and its addendum): the closing band of the main page at 390, 768,
+      // 1024, 1280 and 1440 and of a case page at 390 and 1024; the footer at 320, 360, 390 and
+      // 1440; the cards of More case studies at 1440
       const jobs = [
         ...[390, 768, 1024, 1280, 1440].map((width) => ({ width, name: '', selector: '.closing', file: `${width}-index-closing.png` })),
         ...[390, 1024].map((width) => ({ width, name: slugs[0], selector: '.closing', file: `${width}-case-closing.png` })),
-        ...[320, 390, 1440].map((width) => ({ width, name: '', selector: '.footer', file: `${width}-footer.png` })),
+        ...[320, 360, 390, 1440].map((width) => ({ width, name: '', selector: '.footer', file: `${width}-footer.png` })),
         { width: 1440, name: slugs[1], selector: '.more', file: '1440-more-cards.png' },
       ];
       for (const job of jobs) {
