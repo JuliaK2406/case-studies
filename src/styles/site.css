@@ -1,0 +1,976 @@
+/* Layout of the case studies site, in the language of the program page (own-your-mosaic):
+   porcelain pages, navy text, Lora headings and quotes, Inter text, gold for the call button
+   and thin lines only, aubergine for the first screen, the quote line and the small labels.
+   Blocks alternate porcelain and porcelain-deep. No shadows, no gradients, no script; the
+   only movement is the smooth jump to a case, and only when the visitor allows motion. */
+
+:root {
+  /* the row of faces under the title: on the phone five circles share one row whatever the
+     width (360 px gives 53 px circles), 56 px at most */
+  --face: clamp(44px, calc((100vw - 64px) / 5 - 6px), 56px);
+  --face-ring: 3px;          /* the light ring around each face */
+  --block-face: 88px;        /* the portrait of a case on the main page */
+  --head-face: 112px;        /* the portrait in the head of a case page */
+  --card-face: 64px;         /* the portraits of More case studies */
+  --case-title-size: clamp(1.625rem, 1.25rem + 1.52vw, 2.625rem);  /* 26 to 42 px, Lora */
+  --story-title-size: clamp(1.75rem, 1.19rem + 2.29vw, 3.25rem);   /* 28 to 52 px, Lora: titles of up to 100 characters */
+  --prose-h2-size: clamp(1.625rem, 1.45rem + 0.76vw, 2.125rem);   /* 26 to 34 px */
+  --prose-h3-size: clamp(1.1875rem, 1.12rem + 0.29vw, 1.375rem);  /* 19 to 22 px */
+  --quote-home-size: clamp(1.125rem, 1.08rem + 0.19vw, 1.25rem);  /* 18 to 20 px, Lora italic */
+  --testimonial-size: clamp(1.0625rem, 1.016rem + 0.19vw, 1.1875rem); /* 17 to 19 px, Lora */
+  --closing-size: clamp(1.5rem, 1.23rem + 1.14vw, 2.25rem);       /* 24 to 36 px, Lora */
+}
+
+@media (min-width: 600px) {
+  :root {
+    --face: 72px;
+    --block-face: 104px;
+    --head-face: 160px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --face: 96px;
+    --block-face: 112px;
+    --head-face: 240px;
+    --card-face: 72px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--porcelain);
+  color: var(--navy);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: var(--leading-body);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  color: var(--navy);
+  line-height: var(--leading-heading);
+  margin: 0 0 var(--s-4);
+  text-wrap: balance;
+}
+
+h3 {
+  font-weight: 600;
+  line-height: var(--leading-h3);
+}
+
+p {
+  margin: 0 0 var(--s-4);
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+strong {
+  font-weight: 600;
+}
+
+a {
+  color: var(--navy);
+}
+
+a:hover {
+  color: var(--aubergine);
+}
+
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
+#main {
+  flex: 1 0 auto;   /* the footer stays at the bottom of a short page (404) */
+}
+
+.container {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: calc(var(--section-gap) / 2);
+}
+
+.section--deep {
+  background: var(--porcelain-deep);
+}
+
+.caps {
+  font-family: var(--font-body);
+  font-size: var(--caps-size);
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The link for the keyboard: hidden above the window until it gets the focus */
+
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: var(--s-2);
+  left: var(--s-4);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: var(--porcelain);
+  font-size: var(--secondary-size);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+  color: var(--porcelain);
+  outline-color: var(--gold);
+}
+
+/* Arrows: inline svg in the colour of the text */
+
+.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.icon--out {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+/* Buttons. The gold one is the call, as on the program page; the secondary one (Read the
+   full case study) is navy on a thin navy line, with an arrow, so it reads as a button and
+   never competes with the gold. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--button-height);
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: var(--navy);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.btn:hover {
+  color: var(--navy);
+  filter: brightness(0.96);
+}
+
+.btn--small {
+  min-height: var(--touch-min);
+  padding: 0 20px;
+  font-size: var(--secondary-size);
+}
+
+.btn--secondary {
+  min-height: 48px;
+  padding: 0 20px 0 24px;
+  border: 1.5px solid var(--navy);
+  background: transparent;
+}
+
+.btn--secondary:hover {
+  border-color: var(--aubergine);
+  background: rgba(var(--aubergine-rgb), 0.06);
+  color: var(--aubergine);
+  filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn--secondary .icon {
+    transition: transform 0.2s ease;
+  }
+
+  .btn--secondary:hover .icon {
+    transform: translateX(3px);
+  }
+}
+
+/* The draft tag, shown only while published is false (the lilac tag of the program page) */
+
+.tag {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 0.5em;
+  padding: 0.1em 0.5em;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.tag--draft {
+  background: rgba(var(--aubergine-rgb), 0.1);
+  color: var(--aubergine);
+  border: 1px dashed var(--aubergine);
+}
+
+.hero .tag--draft,
+.closing .tag--draft {
+  background: rgba(239, 220, 172, 0.16);
+  color: var(--champagne);
+  border-color: var(--champagne);
+}
+
+/* Top bar: Julia's name on the left, the call button on the right from 900 px. Not sticky. */
+
+.topbar {
+  border-bottom: 1px solid var(--warm-grey);
+}
+
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: var(--topbar-height);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.topbar__cta {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .topbar__cta {
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* Mosaics: drawn at their own size, at the window edge, never over the text */
+
+.mosaic {
+  position: absolute;
+  top: 0;
+  display: none;
+}
+
+.mosaic--left {
+  left: 0;
+}
+
+.mosaic--right {
+  right: 0;
+}
+
+@media (max-width: 599px) {
+  .mosaic--phone {
+    display: block;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .mosaic--tablet {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .mosaic--desk {
+    display: block;
+  }
+}
+
+@media (min-width: 1280px) {
+  .mosaic--wide {
+    display: block;
+  }
+}
+
+/* First screen of the main page: a short aubergine band, the line in capitals over the title,
+   the tiles at the right edge. The row of faces stands half on the band, half under it. */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(2rem, 1.25rem + 3vw, 4rem) calc(var(--face) / 2 + clamp(1.5rem, 1rem + 2vw, 2.75rem));
+  background: var(--aubergine);
+  color: var(--on-aubergine);
+}
+
+.hero__inner {
+  position: relative;
+}
+
+.hero__line {
+  margin: 0 0 var(--s-2);
+  color: var(--champagne);
+}
+
+.hero__title {
+  margin: 0;
+  font-size: var(--h1-size);
+  line-height: var(--leading-h1);
+  color: var(--porcelain);
+}
+
+.hero :focus-visible {
+  outline-color: var(--champagne);
+}
+
+/* The row of faces: one circle per case in Julia's order, each a link to its case below.
+   On the phone the five circles share the width in one row; from 600 px they stand at a fixed
+   gap from the left edge of the text. A sixth or seventh case wraps to a second row. */
+
+.faces-row {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--face) / -2 - var(--face-ring));
+}
+
+.faces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));   /* a sixth case starts a second row */
+  gap: var(--s-3) var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  border-radius: var(--radius);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.face .portrait {
+  padding: var(--face-ring);
+  border-radius: 50%;
+  background: var(--porcelain);
+}
+
+.face img {
+  width: var(--face);
+  height: var(--face);
+  border-radius: 50%;
+}
+
+.face__name {
+  font-size: clamp(0.75rem, 0.5rem + 1.1vw, 0.8125rem);   /* 12 to 13 px on the phone */
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* the top of a face stands on the aubergine band: a light ring around the navy focus ring
+   keeps it visible on both colours */
+.face:focus-visible {
+  box-shadow: 0 0 0 7px var(--porcelain);
+}
+
+.face:hover .face__name {
+  color: var(--aubergine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 600px) {
+  .faces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4) var(--s-5);
+  }
+
+  .face__name {
+    font-size: var(--secondary-size);
+  }
+}
+
+@media (min-width: 1024px) {
+  .faces {
+    gap: var(--s-4) var(--s-6);
+  }
+}
+
+/* A case on the main page: the portrait with the name in capitals and the profile link, the
+   title in Lora, the three blocks, the client's words, the button to the full case study */
+
+.case:first-of-type {
+  padding-top: var(--s-6);
+}
+
+.case__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4) var(--s-5);
+  margin-bottom: var(--s-5);
+}
+
+.case__portrait {
+  flex: none;
+}
+
+.case__portrait img,
+.story__portrait img {
+  border-radius: 50%;
+}
+
+.case__portrait img {
+  width: var(--block-face);
+  height: var(--block-face);
+}
+
+.case__name {
+  margin: 0;
+  color: var(--aubergine);
+}
+
+.profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: var(--touch-min);
+  font-size: var(--secondary-size);
+  font-weight: 500;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.case__title {
+  max-width: 34ch;
+  margin-bottom: var(--head-gap);
+  font-size: var(--case-title-size);
+}
+
+/* The three blocks: one under the other, from 1024 px in one row of equal height, the path
+   from left to right; a calm card with a thin warm grey line and the aubergine edge of
+   Julia's blocks in Gamma. */
+
+.steps {
+  display: grid;
+  gap: var(--s-4);
+}
+
+@media (min-width: 1024px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-5);
+  }
+}
+
+.step {
+  padding: 1.25rem 1.25rem 1.25rem calc(1.25rem - 2px);   /* a little less on the phone, for the line length */
+  border: 1px solid var(--warm-grey);
+  border-left: 3px solid var(--aubergine);
+  border-radius: var(--radius);
+  background: var(--porcelain-deep);
+}
+
+.section--deep .step {
+  background: var(--porcelain);
+}
+
+@media (min-width: 600px) {
+  .step {
+    padding: var(--s-5) var(--s-5) var(--s-5) calc(var(--s-5) - 2px);
+  }
+}
+
+.step__title {
+  margin: 0 0 var(--s-3);
+  font-size: var(--prose-h3-size);
+}
+
+.step p {
+  max-width: none;
+}
+
+.step p:last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+  .step p {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+}
+
+/* The client's words, after the quote card of the program page: the aubergine line at the
+   left, the champagne mark, Lora italic, "{Name} says:" before the words in upright type */
+
+.quote {
+  position: relative;
+  max-width: 920px;
+  margin: var(--s-6) 0;
+  padding: 3.25rem var(--s-5) var(--s-5);
+  border-left: 2px solid var(--aubergine);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--porcelain-deep);
+}
+
+.section--deep .quote {
+  background: var(--porcelain);
+}
+
+/* from 1024 px the card spans the first two of the three blocks above it: lines of about
+   seventy characters, its right edge on the grid */
+@media (min-width: 1024px) {
+  .quote {
+    max-width: calc((100% - 2 * var(--s-5)) / 3 * 2 + var(--s-5));
+  }
+}
+
+.quote__mark,
+.testimonial__mark {
+  position: absolute;
+  top: 2px;
+  left: var(--s-5);
+  font-family: var(--font-heading);
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--champagne);
+}
+
+.quote__text {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: var(--quote-home-size);
+  line-height: 1.55;
+}
+
+.quote__text p {
+  margin: 0;
+  max-width: none;
+}
+
+.quote__text p + p {
+  margin-top: var(--s-3);
+}
+
+.quote__says {
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* A case page: the way back, the head of the case on the light background (Case study, the
+   name, the title, the profile link, the portrait), the text in one column of a comfortable
+   measure, the testimonial as a block of its own */
+
+.story__back {
+  padding-top: var(--s-4);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  font-size: var(--secondary-size);
+  font-weight: 500;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--aubergine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.story__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "portrait label"
+    "portrait name"
+    "portrait profile"
+    "title title";
+  column-gap: var(--s-5);
+  align-items: center;
+  padding-block: var(--s-5) var(--s-6);
+}
+
+.story__label {
+  grid-area: label;
+  align-self: end;
+  margin: 0;
+  color: var(--aubergine);
+}
+
+.story__name {
+  grid-area: name;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.story__title {
+  grid-area: title;
+  max-width: 26ch;
+  margin: var(--s-5) 0 0;
+  font-size: var(--story-title-size);
+  line-height: var(--leading-h1);
+}
+
+.story__profile {
+  grid-area: profile;
+  align-self: start;
+  margin: 0;
+}
+
+.story__portrait {
+  grid-area: portrait;
+}
+
+.story__portrait img {
+  width: var(--head-face);
+  height: var(--head-face);
+}
+
+@media (min-width: 900px) {
+  .story__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "label portrait"
+      "name portrait"
+      "title portrait"
+      "profile portrait";
+    column-gap: var(--s-7);
+    align-items: start;
+    padding-block: var(--s-6) var(--s-7);
+  }
+
+  .story__name {
+    margin-top: var(--s-1);
+  }
+
+  .story__title {
+    margin: var(--s-4) 0 var(--s-3);
+  }
+}
+
+.story__body {
+  padding-bottom: calc(var(--section-gap) / 2);
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose h2 {
+  margin: clamp(2.75rem, 2.2rem + 2.2vw, 4rem) 0 var(--s-4);
+  font-size: var(--prose-h2-size);
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose h3 {
+  margin: var(--s-6) 0 var(--s-3);
+  font-size: var(--prose-h3-size);
+}
+
+.prose h2 + h3 {
+  margin-top: var(--s-5);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 var(--s-5);
+  padding-left: 1.3em;
+}
+
+.prose ul {
+  list-style-type: square;
+}
+
+.prose li {
+  margin-bottom: var(--s-2);
+  padding-left: 0.35em;
+}
+
+.prose li::marker {
+  color: var(--aubergine);
+}
+
+.prose ol > li::marker {
+  font-weight: 600;
+}
+
+/* The testimonial: a block of its own with the aubergine line and the champagne mark, the
+   heading of the document, the words in upright Lora (long italics are hard to read) */
+
+.testimonial {
+  position: relative;
+  max-width: calc(var(--measure) + 3rem);
+  margin-top: var(--s-7);
+  padding: 3.75rem var(--s-5) var(--s-5);
+  border-left: 2px solid var(--aubergine);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--porcelain-deep);
+}
+
+.testimonial__title {
+  margin: 0 0 var(--s-4);
+  font-size: var(--prose-h3-size);
+  font-weight: 600;
+}
+
+.testimonial__text p {
+  max-width: none;
+  font-family: var(--font-heading);
+  font-size: var(--testimonial-size);
+  line-height: 1.65;
+}
+
+.testimonial__text p:last-child {
+  margin-bottom: 0;
+}
+
+/* The closing band: the phrase in Lora in the middle, the call button, tiles at both edges.
+   Navy on the main page, aubergine on the case pages (one aubergine band per page). */
+
+.closing {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(3rem, 2.25rem + 3vw, 4.5rem);
+  text-align: center;
+}
+
+.closing--navy {
+  background: var(--navy);
+  color: var(--porcelain);
+}
+
+.closing--aubergine {
+  background: var(--aubergine);
+  color: var(--on-aubergine);
+}
+
+.closing__inner {
+  position: relative;
+}
+
+.closing__text {
+  max-width: 19em;
+  margin: 0 auto var(--s-6);
+  font-family: var(--font-heading);
+  font-size: var(--closing-size);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--porcelain);
+  text-wrap: balance;
+}
+
+.closing__cta {
+  display: grid;
+  grid-template-columns: minmax(0, var(--cta-width));
+  justify-content: center;
+}
+
+.closing :focus-visible {
+  outline-color: var(--porcelain);
+}
+
+/* More case studies: the other cases as cards; the whole card is the link */
+
+.more__title {
+  margin-bottom: var(--s-6);
+  font-size: var(--prose-h2-size);
+}
+
+.more__list {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 700px) {
+  .more__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .more__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-5);
+  }
+}
+
+.more-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+  height: 100%;
+  padding: var(--s-5);
+  border: 1px solid var(--warm-grey);
+  border-radius: var(--radius);
+  background: var(--porcelain);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.more-card:hover {
+  border-color: var(--aubergine);
+  color: var(--navy);
+}
+
+.more-card__portrait {
+  flex: none;
+}
+
+.more-card__portrait img {
+  width: var(--card-face);
+  height: var(--card-face);
+  border-radius: 50%;
+}
+
+.more-card__name {
+  display: block;
+  margin-bottom: var(--s-1);
+  color: var(--aubergine);
+}
+
+.more-card__title {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.more-card:hover .more-card__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 1100px) {
+  .more-card {
+    flex-direction: column;
+  }
+}
+
+/* The page for an address that does not exist */
+
+.notfound__title {
+  font-size: var(--h1-size);
+  line-height: var(--leading-h1);
+}
+
+/* Footer, as on the program page */
+
+.footer {
+  padding-block: var(--s-5);
+  border-top: 1px solid var(--warm-grey);
+  font-size: var(--secondary-size);
+  color: var(--text-muted);
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-6);
+}
+
+.footer p {
+  margin: 0;
+  max-width: none;
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: var(--text-muted);
+}
+
+.footer a:hover {
+  color: var(--aubergine);
+}

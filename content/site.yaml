@@ -1,0 +1,48 @@
+# The site: settings, links and every label of the interface.
+# The texts of the case studies live in content/cases/, one file per case.
+# The words "{name}" and "{network}" are filled in by the build: the client's name
+# and LinkedIn or Instagram.
+
+# false: preview mode. Pages are hidden from search engines and the draft tags are visible.
+# true: the site is open for search engines; the build stops while a draft tag or the word
+# TODO is left anywhere in the content.
+published: false
+
+# The address of the site, without a slash at the end. Used only for the absolute addresses
+# in the head of the pages (link cards, canonical address, sitemap).
+site_url: https://juliak2406.github.io/case-studies
+
+# Texts of this file that wait for Julia's yes: each name listed here shows a small "draft"
+# tag on the page while published is false. Remove the name once the text is approved.
+draft: [closing_text]
+
+links:
+  main_site: https://www.juliakrylova.com
+  calendly: https://calendly.com/juliakrylova/30min
+
+labels:
+  brand: Julia Krylova
+  book_call: Book a call
+  book_call_hidden: Book a call with Julia Krylova, opens in a new tab
+  home_title: Client Case Studies
+  home_line: Mosaic of Life Mentorship
+  challenge: The Challenge
+  transformation: The Transformation
+  result: The Result
+  says: "{name} says:"
+  read_full: Read the full case study
+  read_full_hidden: "Read the full case study: {name}"
+  profile_hidden: "{name} on {network}, opens in a new tab"
+  back: All case studies
+  case_label: Case study
+  more: More case studies
+  closing_text: Strategic mentoring for ambitious women leaders who want more influence, visibility, and sustainable growth
+  skip: Skip to content
+  draft_tag: draft
+  portrait_alt: "Portrait of {name}"
+  not_found: Page not found
+  home_description: "Client case studies from Julia Krylova’s Mosaic of Life mentorship: strategic mentoring for ambitious women leaders who want more influence, visibility, and sustainable growth."
+
+footer:
+  legal: Mastermind Global B.V. · KVK 88166473 · Amsterdam
+  main_site_label: juliakrylova.com

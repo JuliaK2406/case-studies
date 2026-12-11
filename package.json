@@ -1,0 +1,27 @@
+{
+  "name": "case-studies",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Client Case Studies: the case studies of Julia Krylova's Mosaic of Life mentorship. One Markdown file per case and one YAML file for the site; a Node script builds static pages from them.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node src/check.mjs",
+    "build": "node src/build.mjs",
+    "test": "node --test",
+    "serve": "node scripts/serve.mjs",
+    "shots": "node scripts/shots.mjs",
+    "og": "node scripts/og-images.mjs",
+    "verify": "node scripts/verify-text.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "^5.6.0",
+    "markdown-it": "^15.0.3",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

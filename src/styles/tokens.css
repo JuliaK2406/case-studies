@@ -1,0 +1,68 @@
+/* Design tokens only: colours, fonts, sizes. Layout lives in site.css.
+   Taken whole from the program page (own-your-mosaic, src/styles/tokens.css), so both sites
+   share one palette, one type scale and one spacing. Colours from the Mosaic brand brief. */
+
+:root {
+  /* Brand colours */
+  --aubergine: #5E1A4D;        /* mosaic tiles, the quote line, the closing band */
+  --aubergine-rgb: 94, 26, 77; /* the same colour for rgba() tile opacities */
+  --navy: #1E2A47;             /* all text */
+  --porcelain: #FAF8F5;        /* page background and cards */
+  --porcelain-deep: #F2F0EC;   /* porcelain mixed with warm grey about 65 to 35: every second block */
+  --gold: #B89B5E;             /* buttons, thin lines, marks and dots only */
+  --warm-grey: #E4E2DD;        /* dividers and card borders */
+  --champagne: #EFDCAC;        /* fills of cards and circles since PROMPT 04 (Julia's call), the TODO tag, the quote marks, a few tiles */
+  --text-muted: #545B70;       /* secondary text, 6.4:1 on porcelain */
+  --on-aubergine: #F3E9EF;     /* text on aubergine */
+  --porcelain-muted: rgba(250, 248, 245, 0.78);   /* secondary text on navy, about 8.5:1 */
+
+  /* Fonts */
+  --font-heading: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Type scale: each clamp() grows evenly between 390 px and 1440 px of window width */
+  --h1-size: clamp(2.75rem, 2.1rem + 2.667vw, 4.5rem);            /* 44 to 72 px */
+  --h2-size: clamp(2rem, 1.536rem + 1.905vw, 3.25rem);            /* 32 to 52 px */
+  --h3-size: clamp(1.375rem, 1.282rem + 0.381vw, 1.625rem);       /* 22 to 26 px */
+  --subtitle-size: clamp(1.375rem, 1.236rem + 0.571vw, 1.75rem);  /* 22 to 28 px, Lora */
+  --lead-size: clamp(1.1875rem, 1.118rem + 0.286vw, 1.375rem);    /* 19 to 22 px */
+  --body-size: clamp(1.0625rem, 1.016rem + 0.19vw, 1.1875rem);    /* 17 to 19 px */
+  --statement-size: clamp(1.625rem, 1.3rem + 1.333vw, 2.5rem);    /* 26 to 40 px, Lora */
+  --price-size: clamp(2.25rem, 1.971rem + 1.143vw, 3rem);         /* 36 to 48 px, Lora: the one price of a tier since 18 Nov */
+  --quote-size: clamp(1rem, 0.953rem + 0.19vw, 1.125rem);         /* 16 to 18 px, Lora italic, a little under the body text (Julia, 17 Nov) */
+  --secondary-size: 0.9375rem;                                    /* 15 px */
+  --caps-size: 0.8125rem;                                         /* 13 px, labels in capitals */
+  --leading-body: 1.6;
+  --leading-h1: 1.1;
+  --leading-heading: 1.15;
+  --leading-h3: 1.2;
+  --track-caps: 0.14em;
+  --measure: 62ch;             /* widest paragraph, except inside cards */
+
+  /* Spacing */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2.5rem;
+  --s-7: 4rem;
+  --section-gap: clamp(4rem, 3rem + 6vw, 8.5rem);   /* air between blocks */
+  --head-gap: clamp(2rem, 1.5rem + 1.5vw, 3rem);     /* heading to block content */
+
+  /* Layout */
+  --page-max: 1120px;
+  --gutter: 24px;
+  --radius: 10px;
+  --radius-tile: 3px;
+  --button-height: 52px;
+  --cta-width: 16rem;        /* the paired buttons of the closing band and the buttons under the tiers */
+  --touch-min: 44px;
+  --topbar-height: 64px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --gutter: 40px;
+  }
+}
