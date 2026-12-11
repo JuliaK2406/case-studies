@@ -1,0 +1,272 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { ROOT, loadContent, ordered } from '../src/content.mjs';
+import { fontFaceCss, FONTS, FONT_LICENCES, ASSETS, readToken } from '../src/build.mjs';
+import { buildInto, listFiles, tags, addresses, decode, headingLevels } from './helpers.mjs';
+
+let built;
+let content;
+const SLUGS = ['rimma', 'kateryna', 'anna', 'angela', 'dorottya'];
+const SITE = 'https://juliak2406.github.io/case-studies';
+
+before(async () => {
+  built = await buildInto();
+  content = await loadContent();
+});
+after(() => built.cleanup());
+
+const pageNames = () => Object.keys(built.pages);
+const casePages = () => SLUGS.map((slug) => `${slug}/index.html`);
+const exists = async (file) => Boolean(await stat(file).catch(() => null));
+
+test('dist holds the main page, five case pages, 404.html, robots.txt, the styles, the fonts with their licences, the icon, six link cards and the portraits', async () => {
+  const files = await listFiles(built.dir);
+  for (const name of ['index.html', ...casePages(), '404.html', 'robots.txt', 'styles.css', 'favicon.svg']) assert.ok(files.includes(name), name);
+  for (const font of FONTS) assert.ok(files.includes(`fonts/${font.file}`), font.file);
+  for (const name of FONT_LICENCES) assert.ok(files.includes(`fonts/${name}`), name);
+  for (const name of ['index', ...SLUGS]) assert.ok(files.includes(`og/${name}.png`), `og/${name}.png`);
+  assert.equal(files.filter((name) => name.startsWith('img/')).length, 5 * 4 * 2 * 2, 'four places, 1x and 2x, webp and jpg per portrait');
+  assert.ok(!files.some((name) => /\.(pdf|docx|avif)$/i.test(name)), 'no source document and no original photo is served');
+  assert.ok(!files.includes('sitemap.xml'), 'no sitemap before the launch');
+});
+
+test('fonts: @font-face from the site itself, Inter and Lora with their real italics, latin only; the files are woff2 and the licences are OFL', async () => {
+  const css = fontFaceCss();
+  for (const [family, style] of [['Inter', 'normal'], ['Inter', 'italic'], ['Lora', 'normal'], ['Lora', 'italic']]) {
+    assert.ok(new RegExp(`font-family: '${family}';\\s*font-style: ${style};`).test(css), `${family} ${style}`);
+  }
+  assert.ok(!/https?:/.test(css), 'no remote font');
+  assert.ok(css.includes('font-display: swap'));
+  for (const font of FONTS) assert.equal((await readFile(path.join(ASSETS, 'fonts', font.file))).slice(0, 4).toString(), 'wOF2', font.file);
+  for (const name of FONT_LICENCES) assert.ok((await readFile(path.join(ASSETS, 'fonts', name), 'utf8')).includes('SIL Open Font License, Version 1.1'), name);
+  for (const name of ['index.html', ...casePages()]) {
+    const preloads = tags(built.pages[name], 'link').filter((l) => l.attrs.rel === 'preload');
+    assert.equal(preloads.length, 2, `${name}: two fonts preloaded`);
+  }
+});
+
+test('the link cards are 1200 x 630 PNG files', async () => {
+  for (const name of ['index', ...SLUGS]) {
+    const png = await readFile(path.join(ASSETS, 'og', `${name}.png`));
+    assert.equal(png.slice(1, 4).toString(), 'PNG');
+    assert.equal(png.readUInt32BE(16), 1200, name);
+    assert.equal(png.readUInt32BE(20), 630, name);
+  }
+});
+
+test('the main page shows the cases in Julia\'s order, in the row of faces and in the blocks', () => {
+  const html = built.pages['index.html'];
+  const articles = [...html.matchAll(/<article class="case[^"]*" id="([a-z0-9-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(articles, SLUGS);
+  const faces = [...html.matchAll(/<a class="face" href="#([a-z0-9-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(faces, SLUGS);
+  const buttons = [...html.matchAll(/<a class="btn btn--secondary" href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(buttons, SLUGS.map((slug) => `${slug}/`));
+});
+
+test('every page carries the labels of PROMPT 01 (section 7) and nothing else of its own', () => {
+  const home = built.pages['index.html'];
+  for (const text of ['Client Case Studies', 'Mosaic of Life Mentorship', 'The Challenge', 'The Transformation', 'The Result', 'Read the full case study', 'Rimma says:', 'Kateryna says:', 'Skip to content', 'Book a call', 'juliakrylova.com', 'Mastermind Global B.V. \u00B7 KVK 88166473 \u00B7 Amsterdam']) {
+    assert.ok(decode(home).includes(text), text);
+  }
+  for (const name of casePages()) {
+    const html = decode(built.pages[name]);
+    for (const text of ['All case studies', 'Case study', 'More case studies', 'Strategic mentoring for ambitious women leaders who want more influence, visibility, and sustainable growth']) assert.ok(html.includes(text), `${name}: ${text}`);
+  }
+  assert.ok(decode(built.pages['404.html']).includes('Page not found'));
+});
+
+test('no long dash in the pages, the README, the content, the code, the tests and the workflow; no U+2011, U+200B or Cyrillic in the pages', async () => {
+  const dash = /[\u2013\u2014]/;
+  for (const [name, html] of Object.entries(built.pages)) {
+    assert.ok(!dash.test(html), `${name}: long dash`);
+    assert.ok(!/[\u2011\u200B]/.test(html), `${name}: U+2011 or U+200B`);
+    assert.ok(!/[\u0400-\u04FF]/.test(html), `${name}: Cyrillic`);
+  }
+  const own = (await listFiles(ROOT)).filter((file) => !/^(node_modules|dist|\.git)\//.test(file) && !/^assets\/fonts\/OFL-/.test(file) && /\.(mjs|js|css|md|yaml|yml|json|html|txt|svg)$/.test(file));
+  assert.ok(own.includes('README.md') && own.includes('.github/workflows/deploy.yml'), 'README and workflow are checked');
+  for (const file of own) assert.ok(!dash.test(await readFile(path.join(ROOT, file), 'utf8')), `${file}: long dash`);
+  for (const file of own) assert.ok(!dash.test(file), `${file}: long dash in the file name`);
+});
+
+test('no address starts with / (only the 404 page may), none leads to Google Docs or Gamma', () => {
+  for (const [name, html] of Object.entries(built.pages)) {
+    for (const { value } of addresses(html)) {
+      if (name !== '404.html') assert.ok(!/^\/(?!\/)/.test(value), `${name}: ${value}`);
+      assert.ok(!/docs\.google\.com|gamma\.app|gamma\.site/.test(value), `${name}: ${value}`);
+    }
+  }
+});
+
+// Resolves an address of a page to a file of dist/, as a browser would from /case-studies/<page>.
+function resolveLocal(page, value) {
+  const base = new URL(`https://example.test/case-studies/${page}`);
+  const url = new URL(value, base);
+  if (url.host !== 'example.test') return null;
+  let rel = decodeURIComponent(url.pathname).replace(/^\/case-studies\//, '');
+  if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+  return { rel, hash: url.hash.slice(1) };
+}
+
+test('every internal link and every file path leads to an existing file of dist, and every anchor to its block', async () => {
+  for (const [name, html] of Object.entries(built.pages)) {
+    for (const { value } of addresses(html)) {
+      const local = resolveLocal(name, value);
+      if (!local) continue;
+      assert.ok(await exists(path.join(built.dir, local.rel)), `${name}: ${value} -> ${local.rel}`);
+      if (local.hash) {
+        const target = local.rel === name ? html : built.pages[local.rel];
+        assert.ok(target.includes(`id="${local.hash}"`), `${name}: #${local.hash}`);
+      }
+    }
+  }
+  const css = await readFile(path.join(built.dir, 'styles.css'), 'utf8');
+  for (const m of css.matchAll(/url\(([^)]+)\)/g)) assert.ok(await exists(path.join(built.dir, m[1])), `styles.css: ${m[1]}`);
+});
+
+test('nothing is loaded from another domain; outside links go only to the main site, Calendly and the five profiles', async () => {
+  const allowed = [content.site.links.main_site, ...content.cases.map((entry) => entry.profile.url)];
+  for (const [name, html] of Object.entries(built.pages)) {
+    for (const t of [...tags(html, 'img'), ...tags(html, 'source'), ...tags(html, 'script')]) {
+      for (const key of ['src', 'srcset']) if (t.attrs[key]) assert.ok(!/https?:|\/\//.test(t.attrs[key]), `${name}: ${t.raw}`);
+    }
+    for (const link of tags(html, 'link')) {
+      if (link.attrs.rel === 'canonical') {
+        assert.ok(link.attrs.href.startsWith(`${SITE}/`), `${name}: canonical ${link.attrs.href}`);
+        continue;
+      }
+      assert.ok(!/^https?:|^\/\//.test(link.attrs.href), `${name}: ${link.raw}`);
+    }
+    for (const a of tags(html, 'a')) {
+      const href = decode(a.attrs.href || '');
+      if (!/^https?:/.test(href)) continue;
+      const ok = allowed.includes(href) || href.startsWith(`${content.site.links.calendly}?`);
+      assert.ok(ok, `${name}: outside link ${href}`);
+    }
+    assert.ok(!html.includes('<script'), `${name}: no script`);
+  }
+  const css = await readFile(path.join(built.dir, 'styles.css'), 'utf8');
+  assert.ok(!/https?:\/\/|\/\/fonts/.test(css), 'no outside address in the styles');
+});
+
+test('the call buttons go to Calendly with the tags of the page and the place', () => {
+  const places = { 'index.html': 'index', ...Object.fromEntries(SLUGS.map((slug) => [`${slug}/index.html`, slug])) };
+  for (const [name, page] of Object.entries(places)) {
+    const calls = tags(built.pages[name], 'a').map((a) => decode(a.attrs.href || '')).filter((href) => href.includes('calendly.com'));
+    assert.deepEqual(calls.map((href) => new URL(href).searchParams.get('utm_content')), [`${page}-topbar`, `${page}-closing`], name);
+    for (const href of calls) {
+      const url = new URL(href);
+      assert.equal(url.origin + url.pathname, 'https://calendly.com/juliakrylova/30min');
+      assert.equal(url.searchParams.get('utm_source'), 'case-studies');
+      assert.equal(url.searchParams.get('utm_medium'), 'page');
+    }
+  }
+});
+
+test('every picture has alt, width and height; portraits below the first screen load lazily', () => {
+  for (const [name, html] of Object.entries(built.pages)) {
+    for (const img of tags(html, 'img')) {
+      for (const key of ['alt', 'width', 'height']) assert.ok(key in img.attrs, `${name}: ${key} in ${img.raw}`);
+      assert.match(img.attrs.width, /^\d+$/);
+    }
+  }
+  const home = built.pages['index.html'];
+  const blockImgs = tags(home, 'img').filter((img) => img.attrs.src.includes('-block-'));
+  assert.equal(blockImgs.length, 5);
+  assert.ok(blockImgs.slice(1).every((img) => img.attrs.loading === 'lazy'), 'the blocks after the first load lazily');
+  assert.ok(tags(home, 'img').filter((img) => img.attrs.src.includes('-block-'))[0].attrs.alt === 'Portrait of Rimma');
+});
+
+test('one h1 per page and heading levels without a gap', () => {
+  for (const [name, html] of Object.entries(built.pages)) {
+    const levels = headingLevels(html);
+    assert.equal(levels.filter((level) => level === 1).length, 1, `${name}: one h1`);
+    assert.equal(levels[0], 1, `${name}: the h1 comes first`);
+    for (let i = 1; i < levels.length; i += 1) assert.ok(levels[i] <= levels[i - 1] + 1, `${name}: h${levels[i - 1]} then h${levels[i]}`);
+  }
+});
+
+test('links that open a new tab carry rel="noopener noreferrer" and say so to screen readers', () => {
+  for (const [name, html] of Object.entries(built.pages)) {
+    for (const a of tags(html, 'a').filter((t) => t.attrs.target === '_blank')) {
+      assert.equal(a.attrs.rel, 'noopener noreferrer', `${name}: ${a.raw}`);
+      const end = html.indexOf('</a>', a.index);
+      assert.ok(html.slice(a.index, end).includes('opens in a new tab'), `${name}: ${a.raw}`);
+    }
+  }
+});
+
+test('each Read the full case study button names the client for screen readers', () => {
+  const home = built.pages['index.html'];
+  for (const entry of content.cases) assert.ok(home.includes(`Read the full case study<span class="sr-only">: ${entry.name}</span>`), entry.name);
+});
+
+test('every page has its own title and description; the head carries canonical, Open Graph, twitter card, theme colour and icon', async () => {
+  const titles = new Set();
+  const descriptions = new Set();
+  const tokens = await readFile(path.join(ROOT, 'src', 'styles', 'tokens.css'), 'utf8');
+  for (const [name, html] of Object.entries(built.pages)) {
+    const title = html.match(/<title>([^<]*)<\/title>/)[1];
+    const description = html.match(/<meta name="description" content="([^"]*)">/)[1];
+    assert.ok(title.trim() && description.trim(), name);
+    titles.add(title);
+    descriptions.add(description);
+    assert.ok(html.includes(`<meta name="theme-color" content="${readToken(tokens, '--porcelain')}">`), `${name}: theme colour`);
+    assert.ok(/<link rel="icon" type="image\/svg\+xml" href="[^"]*favicon\.svg">/.test(html), `${name}: icon`);
+    assert.ok(html.includes('<html lang="en">'), `${name}: lang`);
+  }
+  assert.equal(titles.size, pageNames().length, 'titles differ');
+  assert.equal(descriptions.size, pageNames().length, 'descriptions differ');
+  assert.equal(built.pages['index.html'].match(/<title>([^<]*)<\/title>/)[1], 'Client Case Studies: Mosaic of Life Mentorship | Julia Krylova');
+  assert.equal(built.pages['angela/index.html'].match(/<title>([^<]*)<\/title>/)[1], 'Angela: From credible to senior: executive presence shift | Julia Krylova');
+  assert.equal(decode(built.pages['404.html'].match(/<title>([^<]*)<\/title>/)[1]), 'Page not found | Julia Krylova');
+  for (const [name, slug] of [['index.html', ''], ...SLUGS.map((s) => [`${s}/index.html`, `${s}/`])]) {
+    const html = built.pages[name];
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE}/${slug}">`), `${name}: canonical`);
+    assert.ok(html.includes(`<meta property="og:url" content="${SITE}/${slug}">`), `${name}: og:url`);
+    assert.ok(html.includes(`<meta property="og:image" content="${SITE}/og/${slug ? slug.slice(0, -1) : 'index'}.png">`), `${name}: og:image`);
+    for (const key of ['og:title', 'og:description', 'og:type']) assert.ok(html.includes(`property="${key}"`), `${name}: ${key}`);
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), `${name}: twitter card`);
+  }
+});
+
+test('while published is false: noindex on every page, Disallow in robots.txt, the draft tags where PROMPT 01 puts them', async () => {
+  assert.equal(content.site.published, false);
+  for (const [name, html] of Object.entries(built.pages)) assert.ok(html.includes('<meta name="robots" content="noindex">'), name);
+  assert.equal(await readFile(path.join(built.dir, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
+  const count = (html) => (html.match(/class="tag tag--draft"/g) || []).length;
+  // main page: Rimma's three blocks and her quote, Angela's three blocks, the closing phrase
+  assert.equal(count(built.pages['index.html']), 3 + 1 + 3 + 1);
+  // Rimma's page: the heading and her quotes, the closing phrase; the other pages: the closing phrase only
+  assert.equal(count(built.pages['rimma/index.html']), 3);
+  for (const slug of ['kateryna', 'anna', 'angela', 'dorottya']) assert.equal(count(built.pages[`${slug}/index.html`]), 1, slug);
+});
+
+test('the 404 page takes its paths from the site address, so it works at any depth', () => {
+  const html = built.pages['404.html'];
+  assert.ok(html.includes('href="/case-studies/styles.css"'));
+  assert.ok(html.includes('<a class="back" href="/case-studies/">'));
+  assert.ok(!html.includes('rel="canonical"'));
+});
+
+test('a case page: the head, the full text with its headings, the testimonial and the four other cases', () => {
+  const html = built.pages['kateryna/index.html'];
+  assert.ok(html.includes('<h1 class="story__title" id="page-title">From chaos and uncertainty to a new career chapter, inner stability, and a reclaimed sense of self</h1>'));
+  assert.ok(html.includes('<h2>The key pivot</h2>'));
+  assert.ok(html.includes('<h3>Foundation and daily life</h3>'));
+  assert.ok(html.includes('Kateryna, 37y.o, Houston, USA.<br>'));
+  assert.ok(html.includes('<h2 class="testimonial__title" id="testimonial-title">Kateryna\u2019s testimonial</h2>'));
+  assert.ok(!html.includes('Katerina'), 'one spelling of the name');
+  const more = [...html.matchAll(/<a class="more-card" href="\.\.\/([a-z0-9-]+)\/">/g)].map((m) => m[1]);
+  assert.deepEqual(more, ['rimma', 'anna', 'angela', 'dorottya']);
+  const rimma = built.pages['rimma/index.html'];
+  const quotes = rimma.slice(rimma.indexOf('testimonial__text')).match(/<p>\u201C[^<]*\u201D<\/p>/g);
+  assert.equal(quotes.length, 8, 'Rimma says: eight quotes, each a line of its own');
+  for (const name of casePages()) assert.ok(!/<hr>/.test(built.pages[name]), `${name}: the *** line is a block, not a rule`);
+});
+
+test('the order of the cases comes from their order field, not from the file names', () => {
+  assert.deepEqual(ordered([{ order: 3, slug: 'a' }, { order: 1, slug: 'z' }, { order: 2, slug: 'm' }]).map((e) => e.slug), ['z', 'm', 'a']);
+});
