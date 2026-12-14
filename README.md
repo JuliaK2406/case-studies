@@ -33,9 +33,17 @@
 Файл состоит из двух частей.
 
 **Шапка** между двумя строками `---`: порядок кейса на главной (`order`), адрес
-страницы (`slug`), имя, заголовок кейса, фото и его обрезка, ссылка на профиль,
+страницы (`slug`), имя и фамилия, заголовок кейса, фото и его обрезка, ссылка на профиль,
 пометки draft и короткая версия для главной (`short`: `challenge`,
 `transformation`, `result` и слова клиентки `quote`).
+
+- **Имя и фамилия** (`name` и `surname`, оба обязательны). Сайт пишет их тремя способами:
+  имя с инициалом (`Rimma D.`) в ряду маленьких кружков и в карточках More case studies;
+  имя и фамилию (`Rimma Dzhusupova`) под портретом кейса, в шапке его страницы, во вкладке
+  браузера и в превью ссылки; одно имя в подписи `Rimma says`.
+- **Короткая версия, одно предложение в строке.** В `challenge`, `transformation` и `result`
+  каждая строка файла становится отдельным абзацем на странице: пишите по одному
+  предложению в строке, пустые строки между ними не нужны.
 
 **Полная версия** под шапкой, обычным текстом с несколькими знаками разметки:
 
@@ -89,7 +97,9 @@
 - `quote`: слова клиентки (на главной и в блоке отзыва на её странице);
 - `full`: вся страница кейса (одна плашка у надписи `01 CASE STUDY` в её шапке).
 
-Например, у Rimma стоит `draft: [short, quote, full]`. Когда Юлия одобрила тексты,
+Сейчас пометок нет: 14 декабря 2026 Юлия утвердила все тексты, везде стоит `draft: []`.
+Механизм остаётся для следующих кейсов: например, `draft: [short, quote, full]`. Когда
+Юлия одобрила тексты,
 слово убирается из списка; когда ждать нечего, остаётся `draft: []`. Фраза
 финальной полосы помечена так же, в файле `content/site.yaml` (строка `draft:`).
 
@@ -117,6 +127,7 @@
 order: 6
 slug: maria
 name: Maria
+surname: Example
 title: "From one sentence about where she was | to one sentence about where she is now"
 photo: maria.jpg
 crop: { left: 0, top: 0, size: 600 }
@@ -126,15 +137,14 @@ profile:
 draft: [short, quote, full]
 short:
   challenge: |-
-    The first paragraph of The Challenge.
+    The first sentence of The Challenge.
+    The second sentence, on a line of its own.
   transformation: |-
-    The Transformation.
-
-    A second paragraph, if needed, after an empty line.
+    The Transformation, one sentence per line.
   result: |-
-    The Result.
+    The Result, one sentence per line.
   quote: |-
-    **“The first sentence of the client’s words.”** “The rest of her words, in typographic quotes.”
+    **“The first sentence of the client’s words.** The rest of her words, one speech: one opening quote at the start, one closing quote at the end.”
 ---
 
 ## Client profile
@@ -185,6 +195,11 @@ The testimonial, every paragraph after an empty line.
 полосы, подвал. Ссылка кнопки `Book a call` и ссылка на главный сайт лежат в разделе
 `links`. Слова `{name}` и `{network}` в подписях оставьте: на их место сборка
 подставляет имя клиентки и LinkedIn или Instagram.
+
+Фраза нижней полосы `closing_text` может нести черту `|`, как заголовок кейса: часть
+до черты стоит крупной фразой, часть после неё (`Mosaic of Life Method™`) встаёт под ней
+мелкой подписью прописными под короткой золотой линией. Самой черты на странице нет. Без
+черты в полосе стоит одна фраза.
 
 Строка подвала `footer.legal` пишется одной строкой, части разделены точкой с пробелами
 по краям (` · `), как сейчас. Если строка не помещается в ширину экрана, сайт переносит её

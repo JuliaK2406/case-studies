@@ -460,7 +460,10 @@ a:hover {
 }
 
 .face__name {
-  font-size: clamp(0.75rem, 0.5rem + 1.1vw, 0.8125rem);   /* 12 to 13 px on the phone */
+  /* 11 px at 360, 12 px at 390, 13 px from 420 (10.5 px under 345): the names carry the
+     initial of the surname ("Kateryna G.") and still keep apart in the five columns of a
+     narrow phone */
+  font-size: clamp(0.65625rem, -0.0625rem + 3.333vw, 0.8125rem);
   font-weight: 500;
   line-height: 1.2;
   text-align: center;
@@ -477,6 +480,13 @@ a:hover {
   color: var(--aubergine);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* under 360 px the row of faces takes 8 px of each gutter, so the names keep apart */
+@media (max-width: 359px) {
+  .faces {
+    margin-inline: -8px;
+  }
 }
 
 @media (min-width: 600px) {
@@ -1062,6 +1072,26 @@ a:hover {
   line-height: 1.3;
   color: var(--porcelain);
   text-wrap: balance;
+}
+
+/* the signature under the phrase (the part of closing_text after the | mark): capitals in
+   champagne under a short gold line, the language of the line over the first screen's title */
+.closing__sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  max-width: none;
+  margin: calc(var(--s-5) - var(--s-6)) auto var(--s-6);
+  color: var(--champagne);
+}
+
+.closing__sign::before {
+  content: "";
+  flex: none;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--gold);
 }
 
 .closing__cta {

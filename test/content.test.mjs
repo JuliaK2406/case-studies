@@ -10,17 +10,11 @@ import { rm } from 'node:fs/promises';
 const fresh = async () => loadContent();
 const errorsOf = (content, photos) => checkContent(content, { photos }).errors;
 
-test('the content passes the check, with the five draft marks of PROMPT 01 (5.7) and no TODO', async () => {
+test('the content passes the check with no draft mark left (Julia approved every text, PROMPT 06) and no TODO', async () => {
   const { result } = await checkFolder();
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.todos, []);
-  assert.deepEqual([...result.drafts].sort(), [
-    'content/cases/angela.md short',
-    'content/cases/rimma.md full',
-    'content/cases/rimma.md quote',
-    'content/cases/rimma.md short',
-    'content/site.yaml labels.closing_text',
-  ]);
+  assert.deepEqual(result.drafts, []);
 });
 
 test('the cases come in the order Julia set: Rimma, Kateryna, Anna, Angela, Dorottya', async () => {
@@ -28,13 +22,14 @@ test('the cases come in the order Julia set: Rimma, Kateryna, Anna, Angela, Doro
   assert.deepEqual(ordered(cases).map((entry) => entry.name), ['Rimma', 'Kateryna', 'Anna', 'Angela', 'Dorottya']);
 });
 
-test('with published: true a draft mark stops the build with a clear message', async () => {
+test('with published: true a draft mark stops the build with a clear message (the mechanism stays for the next cases)', async () => {
   const dir = await tempDir();
   try {
-    await assert.rejects(build({ distDir: dir, quiet: true, patch: (content) => { content.site.published = true; } }), /Content check failed/);
-    const { site, cases } = await fresh();
-    site.published = true;
-    const errors = checkContent({ site, cases }).errors;
+    const mark = (content) => { content.site.published = true; content.cases.find((entry) => entry.slug === 'rimma').draft = ['full']; };
+    await assert.rejects(build({ distDir: dir, quiet: true, patch: mark }), /Content check failed/);
+    const content = await fresh();
+    mark(content);
+    const errors = checkContent(content).errors;
     assert.ok(errors.some((e) => e.includes('rimma.md full') && e.includes('still marked draft')), errors.join('\n'));
   } finally {
     await rm(dir, { recursive: true, force: true });

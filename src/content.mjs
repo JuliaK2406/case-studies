@@ -82,3 +82,23 @@ export function quoteParts(quote) {
   if (end < 0) return { lead: '', rest: text };
   return { lead: text.slice(LEAD_MARK.length, end).trim(), rest: text.slice(end + LEAD_MARK.length).replace(/^[ \t]+/, '') };
 }
+
+// The three forms of a client's name (PROMPT 06): the first name alone (her own words: "Rimma
+// says"); the first name with the initial of the surname, joined by a no-break space ("Rimma D.":
+// the row of small faces, the cards of More case studies); the full name ("Rimma Dzhusupova":
+// under the portrait of her case, the head of her page, the tab, the link preview, the hidden
+// names of the links and the portraits). The surname is required by src/check.mjs.
+export const NBSP = String.fromCharCode(0xa0);
+export function names(entry) {
+  const first = String(entry?.name ?? '').trim();
+  const surname = String(entry?.surname ?? '').trim();
+  if (!surname) return { first, short: first, full: first };
+  return { first, short: `${first}${NBSP}${[...surname][0]}.`, full: `${first} ${surname}` };
+}
+
+// The phrase of the closing band and its signature line: the | mark splits them, as in the
+// titles of the cases. Without the mark there is no signature.
+export function closingParts(text) {
+  const [phrase, ...rest] = String(text ?? '').split(TITLE_MARK);
+  return { phrase: phrase.trim(), sign: rest.join(' ').trim() };
+}

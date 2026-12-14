@@ -5,7 +5,7 @@
 // while its chapter is read); the client's testimonial as the last chapter, behind a large
 // champagne mark; the aubergine closing band; the other case studies as cards; the footer.
 
-import { titleParts } from '../content.mjs';
+import { titleParts, names } from '../content.mjs';
 import { storyParts } from '../markdown.mjs';
 import { caseDescription } from '../check.mjs';
 import { esc, head, page, portrait, who, caseLabel, titleHtml, keepWords, draftTag, closing, ARROW_LEFT } from './parts.mjs';
@@ -16,7 +16,7 @@ function moreCards(ctx, others) {
         <a class="more-card" href="../${esc(entry.slug)}/">
           ${portrait(ctx, entry, 'card', { className: 'more-card__portrait' })}
           <span class="more-card__text">
-            <span class="more-card__name caps">${esc(entry.name)}</span>
+            <span class="more-card__name caps">${esc(names(entry).short)}</span>
             <span class="more-card__title">${keepWords(titleParts(entry.title).full)}</span>
           </span>
         </a>
@@ -45,7 +45,7 @@ export function renderCase(ctx, entry, cases) {
   const L = ctx.site.labels;
   const index = cases.findIndex((other) => other.slug === entry.slug);
   const { chapters, testimonial } = storyParts(entry.body);
-  const title = `${entry.name}: ${titleParts(entry.title).full}`;
+  const title = `${names(entry).full}: ${titleParts(entry.title).full}`;
   const headHtml = head(ctx, {
     title: `${title} | ${L.brand}`,
     description: caseDescription(entry),

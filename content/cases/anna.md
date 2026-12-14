@@ -2,6 +2,7 @@
 order: 3
 slug: anna
 name: Anna
+surname: Buevich
 title: "From overload and scattered effort | to clearer direction, stronger positioning, and real progress"
 photo: anna.png
 crop: { left: 350, top: 215, size: 430 }
@@ -11,13 +12,17 @@ profile:
 draft: []
 short:
   challenge: |-
-    With over 20 years in the industry and 10,000 performances, Anna was a high-level professional, yet she felt a disconnect. As she put it: *“A violinist is always a violinist in the orchestra.”* She was ready for a larger professional scale and was already studying conducting, but her path was fragmented by a heavy workload, motherhood, and constant travel. She was stuck in a reactive mode - waiting for opportunities instead of leading them.
+    With over 20 years in the industry and 10,000 performances, Anna was a high-level professional, yet she felt a disconnect.
+    As she put it: *“A violinist is always a violinist in the orchestra.”*
+    She was ready for a larger professional scale and was already studying conducting, but her path was fragmented by a heavy workload, motherhood, and constant travel.
+    She was stuck in a reactive mode - waiting for opportunities instead of leading them.
   transformation: |-
     We focused on three levels: life foundation, career structure, and new level of visibility.
-
-    We shifted her movement from “growth by pushing harder” to “growth by strategic design.” We systematized her vast network, identified key professional doors, and designed a clear filter to help her choose only the opportunities that supported her next level as a conductor.
+    We shifted her movement from “growth by pushing harder” to “growth by strategic design.”
+    We systematized her vast network, identified key professional doors, and designed a clear filter to help her choose only the opportunities that supported her next level as a conductor.
   result: |-
-    Within two months, Anna shifted from a reactive to a proactive professional stance. She built a coherent brand, gained deeper internal calm despite a heavy workload, and started receiving immediate validation from the industry regarding her new, more authoritative status.
+    Within two months, Anna shifted from a reactive to a proactive professional stance.
+    She built a coherent brand, gained deeper internal calm despite a heavy workload, and started receiving immediate validation from the industry regarding her new, more authoritative status.
   quote: |-
     **“Julia helped me build a system for both career realization and life resilience.** I moved from reactive networking to strategic engagement and already see real opportunities opening up. My professional story is now much more precise, and I noticed an immediate external response - I am perceived as a significantly stronger and more authoritative professional. I have become calmer and more composed, and I have begun to internally permit myself to operate on a larger scale.”
 ---

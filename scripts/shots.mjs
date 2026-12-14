@@ -266,10 +266,13 @@ async function openPage(context, url, origin) {
   const page = await context.newPage();
   const outside = [];
   const failed = [];
+  const errors = [];
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('pageerror', (error) => errors.push(String(error)));
   page.on('request', (request) => { if (!request.url().startsWith(origin) && !request.url().startsWith('data:')) outside.push(request.url()); });
   page.on('response', (response) => { if (response.status() >= 400 && !response.url().endsWith('/nope/deeper/')) failed.push(`${response.status()} ${response.url()}`); });
   const response = await page.goto(url, { waitUntil: 'load' });
-  return { page, outside, failed, status: response.status() };
+  return { page, outside, failed, errors, status: response.status() };
 }
 
 async function walkKeyboard(page, label) {
@@ -341,10 +344,11 @@ export async function run({ out, live = '', shots = true, set = 'pages' }) {
       const context = await browser.newContext(viewport(width));
       for (const name of ['', ...slugs]) {
         const label = `${width} ${name || 'index'}`;
-        const { page, outside, failed } = await openPage(context, `${base}/${name ? `${name}/` : ''}`, origin);
+        const { page, outside, failed, errors } = await openPage(context, `${base}/${name ? `${name}/` : ''}`, origin);
         await loadEverything(page);
         const f = await facts(page);
         check(f.scrollWidth <= f.clientWidth, `${label}: no horizontal scroll (${f.scrollWidth} / ${f.clientWidth})`);
+        check(errors.length === 0, `${label}: no error in the console${errors.length ? `: ${errors.join('; ')}` : ''}`);
         check(outside.length === 0, `${label}: no request to another domain${outside.length ? `: ${outside.join(', ')}` : ''}`);
         check(failed.length === 0, `${label}: every file found${failed.length ? `: ${failed.join(', ')}` : ''}`);
         check(f.fonts.lora && f.fonts.inter, `${label}: Lora and Inter loaded from the site`);

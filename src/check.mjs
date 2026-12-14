@@ -14,7 +14,7 @@ import path from 'node:path';
 import { readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { loadContent, CONTENT_DIR, titleParts, TITLE_MARK, LEAD_MARK } from './content.mjs';
+import { loadContent, CONTENT_DIR, titleParts, closingParts, TITLE_MARK, LEAD_MARK } from './content.mjs';
 import { outline, firstSentences } from './markdown.mjs';
 
 export const CASE_DRAFT_PARTS = ['short', 'quote', 'full'];
@@ -129,6 +129,12 @@ export function checkContent({ site, cases }, { photos } = {}) {
     for (const part of parts) if (isFilled(site.labels?.[key]) && !site.labels[key].includes(part)) fail(`${S} labels.${key}`, `must contain ${part}`);
   }
   for (const key of ['legal', 'main_site_label']) if (!isFilled(site.footer?.[key])) fail(`${S} footer.${key}`, 'must be a non-empty text');
+  if (isFilled(site.labels?.closing_text)) {
+    const bars = site.labels.closing_text.split(TITLE_MARK).length - 1;
+    const { phrase, sign } = closingParts(site.labels.closing_text);
+    if (bars > 1) fail(`${S} labels.closing_text`, `has ${bars} | marks: one | splits the phrase from its signature line, no more`);
+    else if (bars === 1 && (!phrase || !sign)) fail(`${S} labels.closing_text`, 'needs words on both sides of the | mark: the phrase, then the signature');
+  }
   if (!Array.isArray(site.draft)) fail(`${S} draft`, 'must be a list, [] when nothing waits');
   else {
     for (const name of site.draft) {
@@ -157,6 +163,7 @@ export function checkContent({ site, cases }, { photos } = {}) {
     else slugs.set(entry.slug, F);
     if (isFilled(entry.slug) && path.basename(F, '.md') !== entry.slug) fail(`${F} slug`, `must be the file name without .md (${path.basename(F, '.md')})`);
     if (!isFilled(entry.name)) fail(`${F} name`, 'must be a non-empty text');
+    if (!isFilled(entry.surname)) fail(`${F} surname`, 'must be a non-empty text: the surname of the client (the site writes "Rimma D." and "Rimma Dzhusupova" from name and surname)');
     if (!isFilled(entry.title)) fail(`${F} title`, 'must be a non-empty text');
     else if (titleMarkProblem(entry.title)) fail(`${F} title`, titleMarkProblem(entry.title));
     else if (titleParts(entry.title).full.length > TITLE_MAX) fail(`${F} title`, `is ${titleParts(entry.title).full.length} characters, the layout holds up to ${TITLE_MAX}`);

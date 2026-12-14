@@ -5,7 +5,7 @@
 // the first line large, and the button to the full case study), the navy closing band, the
 // footer.
 
-import { fill, quoteParts } from '../content.mjs';
+import { fill, quoteParts, names } from '../content.mjs';
 import { renderBlock, renderInline } from '../markdown.mjs';
 import { fieldSvgs } from './mosaic.mjs';
 import { esc, head, page, portrait, who, caseLabel, titleHtml, hiddenAround, draftTag, closing, ARROW_RIGHT } from './parts.mjs';
@@ -22,8 +22,15 @@ export function voiceHtml(quote) {
   return parts.join('\n');
 }
 
+// A block of the short version: every line of the field is a paragraph of its own (PROMPT 06:
+// one sentence per line, so the reader sees where one sentence ends and the next begins).
+// Empty lines are skipped. Italic and bold inside a line stay.
+export function linesHtml(text) {
+  return String(text ?? '').split('\n').map((line) => line.trim()).filter(Boolean).map((line) => `<p>${renderInline(line)}</p>`).join('\n        ');
+}
+
 function faces(ctx, cases) {
-  const items = cases.map((entry) => `    <li><a class="face" href="#${esc(entry.slug)}">${portrait(ctx, entry, 'strip', { eager: true })}<span class="face__name">${esc(entry.name)}</span></a></li>`).join('\n');
+  const items = cases.map((entry) => `    <li><a class="face" href="#${esc(entry.slug)}">${portrait(ctx, entry, 'strip', { eager: true })}<span class="face__name">${esc(names(entry).short)}</span></a></li>`).join('\n');
   return `<ul class="faces" role="list">
 ${items}
   </ul>`;
@@ -36,10 +43,10 @@ function caseBlock(ctx, entry, index) {
   const L = ctx.site.labels;
   const key = (part) => `${entry.file} ${part}`;
   const step = (n, part, label) => `      <li class="path__step"><span class="path__dot" aria-hidden="true">${n}</span><h3 class="path__title caps">${esc(label)}${draftTag(ctx, key('short'))}</h3>
-        ${renderBlock(entry.short[part]).trim()}
+        ${linesHtml(entry.short[part])}
       </li>`;
   const says = fill(L.says, { name: entry.name });
-  const read = hiddenAround(L.read_full, fill(L.read_full_hidden, { name: entry.name }));
+  const read = hiddenAround(L.read_full, fill(L.read_full_hidden, { name: names(entry).full }));
   const classes = ['case', 'section', ...(index % 2 ? ['section--deep', 'case--flip'] : [])].join(' ');
   return `<article class="${classes}" id="${esc(entry.slug)}" aria-labelledby="${esc(entry.slug)}-title">
   <div class="container">

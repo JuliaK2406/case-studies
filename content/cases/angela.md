@@ -2,20 +2,30 @@
 order: 4
 slug: angela
 name: Angela
+surname: Weigend
 title: "From credible | to senior: executive presence shift"
 photo: angela.png
 crop: { left: 52, top: 48, size: 856 }
 profile:
   network: LinkedIn
   url: https://www.linkedin.com/in/angelaweigend/
-draft: [short]
+draft: []
 short:
   challenge: |-
-    Angela is a senior professional in a multinational company, with 16+ years of international experience in Supply Chain. She was already credible: clear expertise, strong subject knowledge, and a friendly, approachable tone. And yet her experience wasn’t fully “landing” the way she wanted: she was often perceived as more junior than her actual level. Her presence wasn’t consistently matching her competence, especially in higher-stakes settings.
+    Angela is a senior professional in a multinational company, with 16+ years of international experience in Supply Chain.
+    She was already credible: clear expertise, strong subject knowledge, and a friendly, approachable tone.
+    And yet her experience wasn’t fully “landing” the way she wanted: she was often perceived as more junior than her actual level.
+    Her presence wasn’t consistently matching her competence, especially in higher-stakes settings.
   transformation: |-
-    Her goal was not to become louder or more “corporate,” but to show up more executive and senior while staying authentic. Over about three months, we combined skill-building with real-life practice in her own meetings, across three areas: grounded executive presence; voice, breath, and delivery; and a concise self-pitch that earns trust quickly. We didn’t “build” a new Angela. We aligned body, voice, pacing, and structure with the competence she already had.
+    Her goal was not to become louder or more “corporate,” but to show up more executive and senior while staying authentic.
+    Over about three months, we combined skill-building with real-life practice in her own meetings, across three areas: grounded executive presence; voice, breath, and delivery; and a concise self-pitch that earns trust quickly.
+    We didn’t “build” a new Angela.
+    We aligned body, voice, pacing, and structure with the competence she already had.
   result: |-
-    Angela noticed a clear shift in how she contributed in senior meetings and presentations. By her own rating, her executive presence moved from 5 to 7.5, and senior leadership told her she came across as even more confident, credible, and senior in her role. The change was not only external: she felt genuinely more confident on the inside, not “performing” confidence. In the months that followed, she stepped into a broader leadership role.
+    Angela noticed a clear shift in how she contributed in senior meetings and presentations.
+    By her own rating, her executive presence moved from 5 to 7.5, and senior leadership told her she came across as even more confident, credible, and senior in her role.
+    The change was not only external: she felt genuinely more confident on the inside, not “performing” confidence.
+    In the months that followed, she stepped into a broader leadership role.
   quote: |-
     **“Working with Julia helped me become more intentional in how I show up, without changing who I am as a leader.**
 

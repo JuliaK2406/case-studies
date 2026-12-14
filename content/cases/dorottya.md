@@ -2,6 +2,7 @@
 order: 5
 slug: dorottya
 name: Dorottya
+surname: Bársony
 title: "From self-doubt and feeling small | to grounded confidence and stronger presence"
 photo: dorottya.avif
 crop: { left: 65, top: 0, size: 400 }
@@ -11,13 +12,20 @@ profile:
 draft: []
 short:
   challenge: |-
-    Dorottya works in international live entertainment - a high-stakes world of fast decisions and difficult personalities. After stepping into a major level of responsibility, she faced a gap between her outer success and inner state.
-
-    While she looked capable, internally she felt small around authority and was easily “swallowed” by the pressure of the room. She was performing and coping, but her confidence hadn’t yet caught up with the level she was holding.
+    Dorottya works in international live entertainment - a high-stakes world of fast decisions and difficult personalities.
+    After stepping into a major level of responsibility, she faced a gap between her outer success and inner state.
+    While she looked capable, internally she felt small around authority and was easily “swallowed” by the pressure of the room.
+    She was performing and coping, but her confidence hadn’t yet caught up with the level she was holding.
   transformation: |-
-    Using the Mosaic of Life method, we worked from the inside out. We treated communication not as a performance, but as a direct extension of her internal foundation. Our work combined deep emotional grounding with very practical tools: from the Four Elements and emotional regulation to culture mapping and Zoom etiquette. We shifted her perspective from fearing difficult people to understanding the pressure behind their behavior, allowing her to stop taking professional tension personally.
+    Using the Mosaic of Life method, we worked from the inside out.
+    We treated communication not as a performance, but as a direct extension of her internal foundation.
+    Our work combined deep emotional grounding with very practical tools: from the Four Elements and emotional regulation to culture mapping and Zoom etiquette.
+    We shifted her perspective from fearing difficult people to understanding the pressure behind their behavior, allowing her to stop taking professional tension personally.
   result: |-
-    The change was real and lasting. Dorottya moved from reacting to her environment to actually influencing it; she noticed that when she stayed calm, the people around her became calmer too. She stopped feeling small in front of authority, navigating high-stakes conversations with a warm but firm steadiness. Presenting shifted from something to “survive” to something she could hold with genuine authority and self-respect.
+    The change was real and lasting.
+    Dorottya moved from reacting to her environment to actually influencing it; she noticed that when she stayed calm, the people around her became calmer too.
+    She stopped feeling small in front of authority, navigating high-stakes conversations with a warm but firm steadiness.
+    Presenting shifted from something to “survive” to something she could hold with genuine authority and self-respect.
   quote: |-
     **“I really feel like a different person.** I’m not acting - I am a different person! I realized that my challenges were deeply connected to my foundation, and if that foundation is not solid, I cannot grow. Once it became stronger, everything else followed.
 

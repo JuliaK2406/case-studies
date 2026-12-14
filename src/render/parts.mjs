@@ -3,7 +3,7 @@
 // no framework and no script on the pages. No word is written here: every text comes from
 // content/site.yaml or from the case files.
 
-import { fill, titleParts } from '../content.mjs';
+import { fill, titleParts, names, closingParts } from '../content.mjs';
 import { fieldSvgs, COLOURS } from './mosaic.mjs';
 
 export const OG_WIDTH = 1200;
@@ -54,7 +54,7 @@ export function callButton(ctx, place, className = '') {
 
 // The profile link of a client: the word LinkedIn or Instagram and a small arrow out.
 export function profileLink(ctx, entry, className = 'profile') {
-  const full = fill(ctx.site.labels.profile_hidden, { name: entry.name, network: entry.profile.network });
+  const full = fill(ctx.site.labels.profile_hidden, { name: names(entry).full, network: entry.profile.network });
   const name = hiddenAround(entry.profile.network, full);
   return `<a class="${className}" href="${esc(entry.profile.url)}" ${NEW_TAB}${name.aria}>${name.html}${ARROW_OUT}</a>`;
 }
@@ -95,10 +95,11 @@ export function titleHtml(title) {
 // The portrait in a thin gold ring with the name in Lora and the profile link: beside each
 // other on the phone, the name and the link under the portrait from 900 px.
 export function who(ctx, entry, place, { eager = false, className = '' } = {}) {
-  const alt = fill(ctx.site.labels.portrait_alt, { name: entry.name });
+  const { full } = names(entry);
+  const alt = fill(ctx.site.labels.portrait_alt, { name: full });
   return `<div class="who${className ? ` ${className}` : ''}">
         ${portrait(ctx, entry, place, { alt, eager, className: 'medallion' })}
-        <p class="who__name">${esc(entry.name)}</p>
+        <p class="who__name">${esc(full)}</p>
         ${profileLink(ctx, entry)}
       </div>`;
 }
@@ -153,14 +154,17 @@ export function topbar(ctx) {
 </header>`;
 }
 
-// The closing band: one phrase in Lora in the middle, the call button, tiles at both edges.
-// Navy on the main page, aubergine on the case pages.
+// The closing band: one phrase in Lora in the middle, under it its signature line (the part of
+// closing_text after the | mark, in capitals under a short gold line), the call button, tiles
+// at both edges. Navy on the main page, aubergine on the case pages.
 export function closing(ctx, tone) {
   const light = tone === 'navy' ? COLOURS.porcelain : COLOURS.onAubergine;
+  const closing = closingParts(ctx.site.labels.closing_text);
   return `<div class="closing closing--${tone}">
   ${fieldSvgs('closing', { light })}
   <div class="container closing__inner">
-    <p class="closing__text">${esc(ctx.site.labels.closing_text)}${draftTag(ctx, 'closing_text')}</p>
+    <p class="closing__text">${keepWords(closing.phrase)}${draftTag(ctx, 'closing_text')}</p>${closing.sign ? `
+    <p class="closing__sign caps">${esc(closing.sign)}</p>` : ''}
     <div class="closing__cta">${callButton(ctx, 'closing')}</div>
   </div>
 </div>`;

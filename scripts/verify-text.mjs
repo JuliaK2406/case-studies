@@ -47,11 +47,26 @@ export const AGREED = [
   { name: 'rimma', version: 'long', srcWord: 'me"', siteWord: 'me."', reason: '5.5: full stop inside the quotes of the last quote, as in the other seven' },
   // every short version: the label of the client's words lost its colon in PROMPT 02
   { name: '*', version: 'short*', srcWord: 'says:', siteWord: 'says', reason: 'PROMPT 02 4.5: the label "{name} says" stands on a line of its own, without the colon' },
+  // Julia's edits of 14 December (PROMPT 06) in Rimma's short version
+  { name: 'rimma', version: 'short (section 6)', srcWord: 'offers', siteWord: 'prospects', reason: 'PROMPT 06 2.2: offers became prospects (Julia, 14 Dec)' },
+  { name: 'rimma', version: 'short (section 6)', unquote: true, reason: 'PROMPT 06 2.3: the quotes between the sentences of her words removed, one speech (Julia, 14 Dec)' },
 ];
 
 // The label of the client's words as PROMPT 02 writes it, applied to a text of section 6
 // before the character comparison.
 export const labelWithoutColon = (text, name) => text.replace(`${name} says:`, `${name} says`);
+
+// A text of section 6 with every agreed edit applied, for the character comparison: the label
+// without its colon (PROMPT 02), and Julia's edits of 14 December in Rimma's short version
+// (PROMPT 06): "offers" became "prospects", her four quotes became one speech.
+export function section6Agreed(text, name) {
+  let out = labelWithoutColon(text, name);
+  if (name === 'Rimma') {
+    out = out.replace('with several other offers in motion', 'with several other prospects in motion');
+    out = out.replace(/\u201D \u201C/g, ' ');
+  }
+  return out;
+}
 
 // ---- text of the sources ----------------------------------------------------------------
 
@@ -217,6 +232,7 @@ function explain(hunk, { name, version, isTitle }, wordByWord = true) {
     if (edit.srcText && normalize(edit.srcText) === srcText && site.length === 0) return edit.reason;
     if (edit.srcPattern && edit.srcPattern.test(srcText) && site.length === 0) return edit.reason;
     if (edit.srcWord && srcText === edit.srcWord && site.join(' ') === edit.siteWord) return edit.reason;
+    if (edit.unquote && src.length === site.length && src.every((w, k) => w.replace(/"/g, '') === site[k].replace(/"/g, ''))) return edit.reason;
     if (edit.src && src.length === site.length && src.length > 0 && src.every((w, k) => edit.src.test(w) && site[k] === w.replace(edit.src, edit.site.source.slice(1)))) return edit.reason;
   }
   if (src.includes('\u2014')) {
@@ -325,7 +341,7 @@ export async function verify(folder) {
         const result = compare({ name: entry.slug, version: 'short (section 6)', srcText: text, siteTokens: shortTokens });
         // section 6 is carried over character for character: the plain text must be identical
         const strict = strictText(shortPart);
-        const wanted = labelWithoutColon(text.replace(/\s+/g, ' ').trim(), entry.name);
+        const wanted = section6Agreed(text.replace(/\s+/g, ' ').trim(), entry.name);
         if (strict !== wanted) {
           let k = 0;
           while (k < strict.length && strict[k] === wanted[k]) k += 1;

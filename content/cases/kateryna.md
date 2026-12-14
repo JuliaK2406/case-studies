@@ -2,6 +2,7 @@
 order: 2
 slug: kateryna
 name: Kateryna
+surname: Gryn
 title: "From chaos and uncertainty | to a new career chapter, inner stability, and a reclaimed sense of self"
 photo: kateryna.avif
 crop: { left: 77, top: 35, size: 390 }
@@ -11,9 +12,12 @@ profile:
 draft: []
 short:
   challenge: |-
-    Kateryna came to the mentorship feeling like an apple bitten from every side. Dealing with a career transition, financial uncertainty, and a pending divorce, she was trapped in a survival mode: disciplined on the outside but feeling internal chaos and a loss of professional and personal identity.
+    Kateryna came to the mentorship feeling like an apple bitten from every side.
+    Dealing with a career transition, financial uncertainty, and a pending divorce, she was trapped in a survival mode: disciplined on the outside but feeling internal chaos and a loss of professional and personal identity.
   transformation: |-
-    Through the Mosaic of Life approach, we moved from reactive survival to proactive design. We deconstructed the chaos into manageable blocks: work, foundation, and relationships. By shifting her focus from growth out of necessity to growth out of desire, she regained the energy to lead her own life.
+    Through the Mosaic of Life approach, we moved from reactive survival to proactive design.
+    We deconstructed the chaos into manageable blocks: work, foundation, and relationships.
+    By shifting her focus from growth out of necessity to growth out of desire, she regained the energy to lead her own life.
   result: |-
     In just two months, the internal shift manifested in tangible external changes: a new job offer, a clarified professional role, the initiation of her divorce process, and a return to her creative self through music and art.
   quote: |-

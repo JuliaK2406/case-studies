@@ -78,8 +78,8 @@ test('every page carries the labels of PROMPT 01 (section 7) and nothing else of
   assert.ok(decode(home.replace(/<[^>]+>/g, '')).includes('Mastermind Global B.V. \u00B7 KVK 88166473 \u00B7 Amsterdam'), 'the legal line');
   assert.ok(!home.includes('says:'), 'the label "{name} says" has no colon since PROMPT 02 (it stands on a line of its own)');
   for (const name of casePages()) {
-    const html = decode(built.pages[name]);
-    for (const text of ['All case studies', 'Case study', 'More case studies', 'Strategic mentoring for ambitious women leaders who want more influence, visibility, and sustainable growth']) assert.ok(html.includes(text), `${name}: ${text}`);
+    const html = decode(built.pages[name].replace(/<span class="nowrap">([^<]*)<\/span>/g, '$1'));
+    for (const text of ['All case studies', 'Case study', 'More case studies', 'Strategic mentoring for high-achieving women leaders who want more influence, visibility, and sustainable growth', 'Mosaic of Life Method\u2122']) assert.ok(html.includes(text), `${name}: ${text}`);
   }
   assert.ok(decode(built.pages['404.html']).includes('Page not found'));
 });
@@ -186,7 +186,7 @@ test('every picture has alt, width and height; portraits below the first screen 
   const blockImgs = tags(home, 'img').filter((img) => img.attrs.src.includes('-block-'));
   assert.equal(blockImgs.length, 5);
   assert.ok(blockImgs.slice(1).every((img) => img.attrs.loading === 'lazy'), 'the blocks after the first load lazily');
-  assert.ok(tags(home, 'img').filter((img) => img.attrs.src.includes('-block-'))[0].attrs.alt === 'Portrait of Rimma');
+  assert.ok(tags(home, 'img').filter((img) => img.attrs.src.includes('-block-'))[0].attrs.alt === 'Portrait of Rimma Dzhusupova');
 });
 
 test('one h1 per page and heading levels without a gap', () => {
@@ -210,7 +210,7 @@ test('links that open a new tab carry rel="noopener noreferrer" and say so to sc
 
 test('each Read the full case study button names the client for screen readers', () => {
   const home = built.pages['index.html'];
-  for (const entry of content.cases) assert.ok(home.includes(`Read the full case study<span class="sr-only">: ${entry.name}</span>`), entry.name);
+  for (const entry of content.cases) assert.ok(decode(home).includes(`Read the full case study<span class="sr-only">: ${entry.name} ${entry.surname}</span>`), entry.name);
 });
 
 test('every page has its own title and description; the head carries canonical, Open Graph, twitter card, theme colour and icon', async () => {
@@ -230,7 +230,7 @@ test('every page has its own title and description; the head carries canonical, 
   assert.equal(titles.size, pageNames().length, 'titles differ');
   assert.equal(descriptions.size, pageNames().length, 'descriptions differ');
   assert.equal(built.pages['index.html'].match(/<title>([^<]*)<\/title>/)[1], 'Client Case Studies: Mosaic of Life Mentorship | Julia Krylova');
-  assert.equal(built.pages['angela/index.html'].match(/<title>([^<]*)<\/title>/)[1], 'Angela: From credible to senior: executive presence shift | Julia Krylova');
+  assert.equal(built.pages['angela/index.html'].match(/<title>([^<]*)<\/title>/)[1], 'Angela Weigend: From credible to senior: executive presence shift | Julia Krylova');
   assert.equal(decode(built.pages['404.html'].match(/<title>([^<]*)<\/title>/)[1]), 'Page not found | Julia Krylova');
   for (const [name, slug] of [['index.html', ''], ...SLUGS.map((s) => [`${s}/index.html`, `${s}/`])]) {
     const html = built.pages[name];
@@ -242,18 +242,11 @@ test('every page has its own title and description; the head carries canonical, 
   }
 });
 
-test('while published is false: noindex on every page, Disallow in robots.txt, the draft tags where PROMPT 01 puts them', async () => {
+test('while published is false: noindex on every page, Disallow in robots.txt; Julia approved every text, so no draft tag is left (PROMPT 06)', async () => {
   assert.equal(content.site.published, false);
   for (const [name, html] of Object.entries(built.pages)) assert.ok(html.includes('<meta name="robots" content="noindex">'), name);
   assert.equal(await readFile(path.join(built.dir, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
-  const count = (html) => (html.match(/class="tag tag--draft"/g) || []).length;
-  // main page: after the names of Rimma's three steps and after "Rimma says", after the names of
-  // Angela's three steps, after the closing phrase
-  assert.equal(count(built.pages['index.html']), 3 + 1 + 3 + 1);
-  // Rimma's page: beside "01 Case study", beside the heading of her quotes, after the closing
-  // phrase; the other pages: the closing phrase only
-  assert.equal(count(built.pages['rimma/index.html']), 3);
-  for (const slug of ['kateryna', 'anna', 'angela', 'dorottya']) assert.equal(count(built.pages[`${slug}/index.html`]), 1, slug);
+  for (const [name, html] of Object.entries(built.pages)) assert.ok(!html.includes('tag--draft'), `${name}: no draft tag`);
 });
 
 test('the site lives at the root of case-studies.juliakrylova.com: the head points there, the 404 page takes its paths from the root, dist carries CNAME', async () => {

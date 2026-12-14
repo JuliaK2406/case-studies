@@ -49,7 +49,7 @@ test('a title with the | mark: two parts in their own elements on the page; whol
     assert.ok(plain(built.pages['index.html']).includes(`id="${entry.slug}-title">${two}</h2>`), `${entry.slug}: main page`);
     const page = built.pages[`${entry.slug}/index.html`];
     assert.ok(plain(page).includes(`id="page-title">${two}</h1>`), `${entry.slug}: case page`);
-    const tab = `${entry.name}: ${full}`;
+    const tab = `${entry.name} ${entry.surname}: ${full}`;
     assert.equal(decode(page.match(/<title>([^<]*)<\/title>/)[1]), `${tab} | Julia Krylova`);
     assert.equal(decode(page.match(/<meta property="og:title" content="([^"]*)">/)[1]), `${tab} | Julia Krylova`);
     assert.equal(decode(page.match(/<meta property="og:image:alt" content="([^"]*)">/)[1]), tab);
@@ -94,7 +94,7 @@ test('two | marks or an empty part stop the build with a clear message', async (
 
 // The large lines of PROMPT 02 (4.5), the first sentence of each quote, character for character.
 const LEADS = {
-  rimma: '“Every month felt like six months.”',
+  rimma: '“Every month felt like six months.',
   kateryna: '“In just a few weeks, I secured a new job, clarified my role in a startup, initiated my divorce, and defined my path in relationships.',
   anna: '“Julia helped me build a system for both career realization and life resilience.',
   angela: '“Working with Julia helped me become more intentional in how I show up, without changing who I am as a leader.',
@@ -171,7 +171,7 @@ test('the portraits in the gold ring: 208 px on the main page, 240 px in the hea
     assert.deepEqual(m.head.versions.map((v) => v.px), [240, Math.min(480, entry.crop.size)], `${entry.slug}: head`);
     const page = built.pages[`${entry.slug}/index.html`];
     assert.equal((page.match(/<picture class="portrait medallion">/g) || []).length, 1, entry.slug);
-    assert.ok(page.includes(`width="240" height="240" alt="Portrait of ${entry.name}"`), `${entry.slug}: head portrait`);
+    assert.ok(page.includes(`width="240" height="240" alt="Portrait of ${entry.name} ${entry.surname}"`), `${entry.slug}: head portrait`);
   }
   assert.deepEqual(content.cases.find((e) => e.slug === 'anna').crop, { left: 350, top: 215, size: 430 }, 'the crop of Anna of PROMPT 02 (3)');
 });

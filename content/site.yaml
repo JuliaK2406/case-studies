@@ -15,7 +15,7 @@ site_url: https://case-studies.juliakrylova.com
 
 # Texts of this file that wait for Julia's yes: each name listed here shows a small "draft"
 # tag on the page while published is false. Remove the name once the text is approved.
-draft: [closing_text]
+draft: []
 
 links:
   main_site: https://www.juliakrylova.com
@@ -37,12 +37,15 @@ labels:
   back: All case studies
   case_label: Case study
   more: More case studies
-  closing_text: Strategic mentoring for ambitious women leaders who want more influence, visibility, and sustainable growth
+  # The | mark splits the phrase of the closing band, as in the titles of the cases: the part
+  # before it is the large phrase, the part after it a small signature line under it. The mark
+  # never shows on the page. Without it the band holds the phrase alone.
+  closing_text: "Strategic mentoring for high-achieving women leaders who want more influence, visibility, and sustainable growth | Mosaic of Life Method™"
   skip: Skip to content
   draft_tag: draft
   portrait_alt: "Portrait of {name}"
   not_found: Page not found
-  home_description: "Client case studies from Julia Krylova’s Mosaic of Life mentorship: strategic mentoring for ambitious women leaders who want more influence, visibility, and sustainable growth."
+  home_description: "Client case studies from Julia Krylova’s Mosaic of Life mentorship: strategic mentoring for high-achieving women leaders who want more influence, visibility, and sustainable growth."
 
 footer:
   legal: Mastermind Global B.V. · KVK 88166473 · Amsterdam

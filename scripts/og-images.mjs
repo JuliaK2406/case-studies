@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { chromium } from 'playwright';
-import { ROOT, loadContent, ordered, titleParts } from '../src/content.mjs';
+import { ROOT, loadContent, ordered, titleParts, names } from '../src/content.mjs';
 import { STYLES_DIR, ASSETS, FONTS, readToken } from '../src/build.mjs';
 import { OG_WIDTH, OG_HEIGHT, esc, keepWords } from '../src/render/parts.mjs';
 import { field } from '../src/render/mosaic.mjs';
@@ -82,7 +82,7 @@ export function caseHtml(site, entry, photo, styles) {
 <div class="card case">
   <div class="panel">${tilesSvg('hero', 'desk', '#F3E9EF', false)}<div class="photo"><img src="${photo}" alt=""></div></div>
   <div class="text">
-    <p class="caps">${esc(entry.name)}</p>
+    <p class="caps">${esc(names(entry).full)}</p>
     <h1 class="title">${titleTones(entry.title)}</h1>
     <span class="rule"></span>
     <p class="brand">${esc(site.labels.brand)}</p>
