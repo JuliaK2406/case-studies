@@ -32,7 +32,7 @@ test('dist holds the main page, five case pages, 404.html, robots.txt, CNAME, th
   for (const name of ['index', ...SLUGS]) assert.ok(files.includes(`og/${name}.png`), `og/${name}.png`);
   assert.equal(files.filter((name) => name.startsWith('img/')).length, 5 * 4 * 2 * 2, 'four places, 1x and 2x, webp and jpg per portrait');
   assert.ok(!files.some((name) => /\.(pdf|docx|avif)$/i.test(name)), 'no source document and no original photo is served');
-  assert.ok(!files.includes('sitemap.xml'), 'no sitemap before the launch');
+  assert.ok(files.includes('sitemap.xml'), 'the sitemap: the site is open for search engines since 14 December 2026');
 });
 
 test('fonts: @font-face from the site itself, Inter and Lora with their real italics, latin only; the files are woff2 and the licences are OFL', async () => {
@@ -242,11 +242,27 @@ test('every page has its own title and description; the head carries canonical, 
   }
 });
 
-test('while published is false: noindex on every page, Disallow in robots.txt; Julia approved every text, so no draft tag is left (PROMPT 06)', async () => {
-  assert.equal(content.site.published, false);
-  for (const [name, html] of Object.entries(built.pages)) assert.ok(html.includes('<meta name="robots" content="noindex">'), name);
-  assert.equal(await readFile(path.join(built.dir, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
-  for (const [name, html] of Object.entries(built.pages)) assert.ok(!html.includes('tag--draft'), `${name}: no draft tag`);
+test('the site is open for search engines (PROMPT 06, stage B): no noindex on the six pages, the 404 page stays closed, robots.txt allows and names the sitemap, the sitemap lists the six addresses, no draft tag', async () => {
+  assert.equal(content.site.published, true);
+  for (const [name, html] of Object.entries(built.pages)) {
+    if (name === '404.html') assert.ok(html.includes('<meta name="robots" content="noindex">'), '404: never indexed');
+    else assert.ok(!html.includes('noindex'), `${name}: open for search engines`);
+    assert.ok(!html.includes('tag--draft'), `${name}: no draft tag`);
+  }
+  assert.equal(await readFile(path.join(built.dir, 'robots.txt'), 'utf8'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+  const sitemap = await readFile(path.join(built.dir, 'sitemap.xml'), 'utf8');
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ['', ...SLUGS.map((slug) => `${slug}/`)].map((rel) => `${SITE}/${rel}`));
+});
+
+test('with published: false the same content builds as a preview: noindex on every page, Disallow in robots.txt, no sitemap', async () => {
+  const preview = await buildInto({ patch: (c) => { c.site.published = false; } });
+  try {
+    for (const [name, html] of Object.entries(preview.pages)) assert.ok(html.includes('<meta name="robots" content="noindex">'), name);
+    assert.equal(await readFile(path.join(preview.dir, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
+    assert.ok(!(await listFiles(preview.dir)).includes('sitemap.xml'));
+  } finally {
+    await preview.cleanup();
+  }
 });
 
 test('the site lives at the root of case-studies.juliakrylova.com: the head points there, the 404 page takes its paths from the root, dist carries CNAME', async () => {

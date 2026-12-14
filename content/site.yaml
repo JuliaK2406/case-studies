@@ -5,8 +5,8 @@
 
 # false: preview mode. Pages are hidden from search engines and the draft tags are visible.
 # true: the site is open for search engines; the build stops while a draft tag or the word
-# TODO is left anywhere in the content.
-published: false
+# TODO is left anywhere in the content. Open since 14 December 2026 (Julia approved the texts).
+published: true
 
 # The address of the site, without a slash at the end. Used for the absolute addresses in the
 # head of the pages (link cards, canonical address, sitemap), for the paths of the 404 page and
