@@ -1,7 +1,8 @@
 // Small static server for dist/ on node:http, for local checks only. Run: npm run serve
-// (PORT=4174 by default). The site is served twice: at / (a domain of its own) and at
-// /case-studies/ (the GitHub Pages address), to check that every path is relative. An address
-// that does not exist gets dist/404.html with the status 404, as on GitHub Pages.
+// (PORT=4174 by default). The site is served twice: at / (as on its own domain) and at the
+// subfolder /case-studies/, to check that every path of the pages is relative and works at any
+// depth. An address that does not exist gets dist/404.html with the status 404, as on GitHub
+// Pages.
 
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';

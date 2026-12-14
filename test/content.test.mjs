@@ -55,8 +55,9 @@ test('with published: true and no marks left the build goes through: indexable, 
     });
     assert.ok(!files['index.html'].includes('noindex'));
     assert.ok(!files['index.html'].includes('tag--draft'));
-    assert.ok(files['sitemap.xml'].includes('<loc>https://juliak2406.github.io/case-studies/rimma/</loc>'));
-    assert.ok(files['robots.txt'].includes('Sitemap: https://juliak2406.github.io/case-studies/sitemap.xml'));
+    assert.ok(files['sitemap.xml'].includes('<loc>https://case-studies.juliakrylova.com/rimma/</loc>'));
+    assert.ok(files['robots.txt'].includes('Sitemap: https://case-studies.juliakrylova.com/sitemap.xml'));
+    assert.equal(files.CNAME, 'case-studies.juliakrylova.com\n', 'CNAME in the published mode too');
     assert.ok(files['404.html'].includes('noindex'), 'the 404 page is never indexed');
   } finally {
     await rm(dir, { recursive: true, force: true });

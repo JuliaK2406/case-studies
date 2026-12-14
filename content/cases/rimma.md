@@ -1,7 +1,7 @@
 ---
 # The place of the case on the main page and in the lists: 1 comes first.
 order: 1
-# The address of the case page: juliak2406.github.io/case-studies/rimma/
+# The address of the case page: case-studies.juliakrylova.com/rimma/
 slug: rimma
 name: Rimma
 # The | mark splits the title in two: the part before it (where she started) is set

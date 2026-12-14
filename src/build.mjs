@@ -1,7 +1,8 @@
 // Build: the content check, the portrait versions, then dist/ with the main page (index.html),
 // one folder per case (rimma/index.html and so on), 404.html, styles.css (the @font-face rules,
 // tokens.css and site.css in one file), the fonts and their licences, favicon.svg, the link
-// cards of og/, robots.txt and, once published, sitemap.xml. Run with npm run build.
+// cards of og/, robots.txt, the CNAME file of the domain and, once published, sitemap.xml.
+// Run with npm run build.
 
 import { readFile, writeFile, mkdir, rm, readdir, copyFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -48,6 +49,16 @@ export function readToken(css, name) {
   return match[1];
 }
 
+// The CNAME file of GitHub Pages: the host name of site_url when the site lives on a domain of
+// its own (case-studies.juliakrylova.com: a CNAME record in the DNS of juliakrylova.com points
+// at juliak2406.github.io). Written to dist/ in both modes. The domain is held by the Pages
+// setting of the repository; the file is a spare and a reminder. The name is written in one
+// place only, site_url. An address on github.io needs no CNAME file: null.
+export function cnameFor(siteUrl) {
+  const host = new URL(siteUrl).hostname;
+  return host.endsWith('.github.io') ? null : `${host}\n`;
+}
+
 export function sitemap(siteUrl, cases) {
   const site = siteUrl.replace(/\/$/, '');
   const urls = [`${site}/`, ...cases.map((entry) => `${site}/${entry.slug}/`)];
@@ -88,6 +99,8 @@ export async function build(options = {}) {
   };
   for (const entry of cases) files[`${entry.slug}/index.html`] = renderCase({ ...base, root: '../', page: entry.slug }, entry, cases);
   if (published) files['sitemap.xml'] = sitemap(site.site_url, cases);
+  const cname = cnameFor(site.site_url);
+  if (cname) files.CNAME = cname;
   for (const [name, body] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(distDir, name)), { recursive: true });
     await writeFile(path.join(distDir, name), body, 'utf8');

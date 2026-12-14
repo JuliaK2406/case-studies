@@ -3,13 +3,16 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { ROOT, loadContent, ordered } from '../src/content.mjs';
-import { fontFaceCss, FONTS, FONT_LICENCES, ASSETS, readToken } from '../src/build.mjs';
+import { fontFaceCss, FONTS, FONT_LICENCES, ASSETS, readToken, cnameFor } from '../src/build.mjs';
+import { sitePath } from '../src/render/notfound.mjs';
 import { buildInto, listFiles, tags, addresses, decode, headingLevels } from './helpers.mjs';
 
 let built;
 let content;
 const SLUGS = ['rimma', 'kateryna', 'anna', 'angela', 'dorottya'];
-const SITE = 'https://juliak2406.github.io/case-studies';
+const SITE = 'https://case-studies.juliakrylova.com';
+// the address the site had before its own domain: a subfolder of a github.io project site
+const SUBFOLDER_SITE = 'https://juliak2406.github.io/case-studies';
 
 before(async () => {
   built = await buildInto();
@@ -21,9 +24,9 @@ const pageNames = () => Object.keys(built.pages);
 const casePages = () => SLUGS.map((slug) => `${slug}/index.html`);
 const exists = async (file) => Boolean(await stat(file).catch(() => null));
 
-test('dist holds the main page, five case pages, 404.html, robots.txt, the styles, the fonts with their licences, the icon, six link cards and the portraits', async () => {
+test('dist holds the main page, five case pages, 404.html, robots.txt, CNAME, the styles, the fonts with their licences, the icon, six link cards and the portraits', async () => {
   const files = await listFiles(built.dir);
-  for (const name of ['index.html', ...casePages(), '404.html', 'robots.txt', 'styles.css', 'favicon.svg']) assert.ok(files.includes(name), name);
+  for (const name of ['index.html', ...casePages(), '404.html', 'robots.txt', 'CNAME', 'styles.css', 'favicon.svg']) assert.ok(files.includes(name), name);
   for (const font of FONTS) assert.ok(files.includes(`fonts/${font.file}`), font.file);
   for (const name of FONT_LICENCES) assert.ok(files.includes(`fonts/${name}`), name);
   for (const name of ['index', ...SLUGS]) assert.ok(files.includes(`og/${name}.png`), `og/${name}.png`);
@@ -103,12 +106,16 @@ test('no address starts with / (only the 404 page may), none leads to Google Doc
   }
 });
 
-// Resolves an address of a page to a file of dist/, as a browser would from /case-studies/<page>.
+// Resolves an address of a page to a file of dist/, as a browser would at the site's own path
+// (the root of case-studies.juliakrylova.com now; a subfolder works the same, see serve.mjs).
 function resolveLocal(page, value) {
-  const base = new URL(`https://example.test/case-studies/${page}`);
+  const root = sitePath(content.site.site_url);
+  const base = new URL(`https://example.test${root}${page}`);
   const url = new URL(value, base);
   if (url.host !== 'example.test') return null;
-  let rel = decodeURIComponent(url.pathname).replace(/^\/case-studies\//, '');
+  let rel = decodeURIComponent(url.pathname);
+  if (!rel.startsWith(root)) return { rel: `outside the site: ${rel}`, hash: '' };
+  rel = rel.slice(root.length);
   if (rel === '' || rel.endsWith('/')) rel += 'index.html';
   return { rel, hash: url.hash.slice(1) };
 }
@@ -249,11 +256,32 @@ test('while published is false: noindex on every page, Disallow in robots.txt, t
   for (const slug of ['kateryna', 'anna', 'angela', 'dorottya']) assert.equal(count(built.pages[`${slug}/index.html`]), 1, slug);
 });
 
-test('the 404 page takes its paths from the site address, so it works at any depth', () => {
+test('the site lives at the root of case-studies.juliakrylova.com: the head points there, the 404 page takes its paths from the root, dist carries CNAME', async () => {
+  assert.equal(content.site.site_url, SITE);
+  assert.equal(sitePath(SITE), '/');
   const html = built.pages['404.html'];
-  assert.ok(html.includes('href="/case-studies/styles.css"'));
-  assert.ok(html.includes('<a class="back" href="/case-studies/">'));
+  for (const file of ['styles.css', 'favicon.svg', 'fonts/lora-latin.woff2', 'fonts/inter-latin.woff2']) assert.ok(html.includes(`href="/${file}"`), file);
+  assert.ok(html.includes('<a class="back" href="/">'));
+  assert.ok(!html.includes('/case-studies/'), 'no subfolder left in the 404 page');
   assert.ok(!html.includes('rel="canonical"'));
+  assert.equal(await readFile(path.join(built.dir, 'CNAME'), 'utf8'), 'case-studies.juliakrylova.com\n');
+  for (const [name, page] of Object.entries(built.pages)) assert.ok(!page.includes('juliak2406.github.io'), `${name}: no old address`);
+});
+
+test('a site_url in a subfolder still gives the 404 page its paths in that subfolder, and no CNAME', async () => {
+  assert.equal(sitePath(SUBFOLDER_SITE), '/case-studies/');
+  assert.equal(cnameFor(SUBFOLDER_SITE), null);
+  assert.equal(cnameFor(SITE), 'case-studies.juliakrylova.com\n');
+  const sub = await buildInto({ patch: (c) => { c.site.site_url = SUBFOLDER_SITE; } });
+  try {
+    const html = sub.pages['404.html'];
+    assert.ok(html.includes('href="/case-studies/styles.css"'));
+    assert.ok(html.includes('<a class="back" href="/case-studies/">'));
+    assert.ok(sub.pages['index.html'].includes(`<link rel="canonical" href="${SUBFOLDER_SITE}/">`));
+    assert.ok(!(await listFiles(sub.dir)).includes('CNAME'), 'no CNAME for a github.io address');
+  } finally {
+    await sub.cleanup();
+  }
 });
 
 test('a case page: the head, the full text in chapters, the testimonial and the four other cases', () => {

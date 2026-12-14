@@ -1,7 +1,7 @@
-// The page GitHub Pages shows for any address that does not exist, at any depth
-// (/case-studies/nope/ or /case-studies/a/b/c). Relative paths would break there, so this page
-// alone takes its paths from the path of site_url (/case-studies/ now, / on a domain of its
-// own). Never indexed.
+// The page GitHub Pages shows for any address that does not exist, at any depth (/nope/ or
+// /a/b/c). Relative paths would break there, so this page alone takes its paths from the path
+// of site_url: / on the site's own domain (case-studies.juliakrylova.com), or the subfolder if
+// the site ever lives in one again (/case-studies/ on juliak2406.github.io). Never indexed.
 
 import { esc, head, page, ARROW_LEFT } from './parts.mjs';
 

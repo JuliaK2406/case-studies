@@ -8,9 +8,10 @@
 # TODO is left anywhere in the content.
 published: false
 
-# The address of the site, without a slash at the end. Used only for the absolute addresses
-# in the head of the pages (link cards, canonical address, sitemap).
-site_url: https://juliak2406.github.io/case-studies
+# The address of the site, without a slash at the end. Used for the absolute addresses in the
+# head of the pages (link cards, canonical address, sitemap), for the paths of the 404 page and
+# for the CNAME file of GitHub Pages (its host name). The site lives on a domain of its own.
+site_url: https://case-studies.juliakrylova.com
 
 # Texts of this file that wait for Julia's yes: each name listed here shows a small "draft"
 # tag on the page while published is false. Remove the name once the text is approved.
